@@ -52,3 +52,11 @@ AOSP tag `android-7.1.2_r38` resolves to toolchain commit:
 `6ca6746f5fafd7d1b162451dce2ae40741529e9e`
 
 This gives us an upstream, versioned source rather than relying on an unknown third-party download. The toolchain was later removed from Google's current branch when Android moved to LLVM, so CI must explicitly use the historical tag/commit and confirm the archive/download method before building. The exact tag is a candidate pin, not yet tested against the T536 kernel.
+
+## T536 DTB build-rule finding
+
+The T536 DTS file exists in the kernel source, but it is not listed in `arch/arm64/boot/dts/Makefile` under the Exynos7870 DTB list. The ARM64 Makefile does define a generic `%.dtb` target rule, so an explicit target build may be possible without adding the board to the default list:
+
+`arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dtb`
+
+This is a build-target candidate only. The first CI run must test whether Kbuild resolves the target and all DTSI includes correctly. The default `make` target builds `Image.gz` and the default DTB list; it will not automatically include this T536 DTB based on the current DTS Makefile.
