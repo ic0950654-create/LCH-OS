@@ -57,3 +57,16 @@ The target tablet reports build fingerprint version `MMB29K.T536KXU1AVG5` in Set
 A separate public SM-T536 device-tree project also sets its build fingerprint to `T536KXU1AVG5`; its README instructs maintainers to extract proprietary files from matching stock firmware. This is useful evidence for the target build identity, but it does not prove that the APF4 boot resources or test image are interchangeable with AVG5.
 
 **Compatibility gate:** Do not flash the APF4-based `t536-test-boot.img` to the user's AVG5 tablet. Before making a device-specific boot image, obtain and inspect the exact KOO `T536KXU1AVG5` stock package (especially its boot image, ramdisk, DTBH table, and kernel), compare its partition/header details with the existing APF4 reference, and establish a verified stock restore path. The current device's FRP lock is ON; do not attempt bootloader unlocking or factory reset as part of this check.
+
+## Exact AVG5 stock package located (2026-12-20)
+
+A matching South Korea KOO full firmware listing is available for SM-T536:
+- PDA/AP: `T536KXU1AVG5`
+- CSC: `T536KOO1AVG5`
+- Android: 6.0.1
+- Build date: `20220718162951`
+- Listed full package size: 1.37 GB
+- Listed package MD5: `002ed3d2cb766483ba0105ae48ab2717`
+- Listing: SamFW SM-T536/KOO/T536KXU1AVG5 (third-party distribution listing describing Samsung-server firmware)
+
+The listing exposes separate AP (1.31 GB), BL (1.13 MB), and CSC (29.36 MB) archives. The AP archive is the relevant candidate to inspect for the boot image and other AP partitions. **The package has only been located, not downloaded or cryptographically verified in this build environment.** Its listed MD5 is a reference value, not a verification result. Do not flash this package or any extracted component; use it only as a source for offline inspection after its integrity and exact contents are verified.
