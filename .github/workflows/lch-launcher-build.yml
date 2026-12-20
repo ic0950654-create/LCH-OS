@@ -23,7 +23,7 @@ jobs:
           java-version: '17'
       - name: Install Android SDK packages
         run: |
-          set -euxo pipefail
+          set -eux
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then
             SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
