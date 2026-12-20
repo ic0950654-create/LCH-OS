@@ -103,11 +103,17 @@ jobs:
           assert b[:8] == b"ANDROID!"
           ks,ka,rs,ra,ss,sa,ta,page=struct.unpack_from("<8I",b,8)
           assert page == 2048
-          ro=page+((ks+page-1)//page*page)
+          def align(n, a): return (n + a - 1) // a * a
+          ro=page+align(ks,page)
           ramdisk=b[ro:ro+rs]
           assert len(ramdisk)==rs and rs>0
+          dt_size=struct.unpack_from("<I",b,40)[0]
+          dt_off=ro+align(rs,page)+align(ss,page)
+          dt_image=b[dt_off:dt_off+dt_size]
+          assert len(dt_image)==dt_size and dt_image[:4]==b"DTBH"
           Path("stock/ramdisk.packed").write_bytes(ramdisk)
-          print(f"AVG5 ramdisk extracted: {rs} bytes; kernel={ks}; board={b[48:64].split(bytes([0]),1)[0].decode()}")
+          Path("stock/dt.img").write_bytes(dt_image)
+          print(f"AVG5 ramdisk extracted: {rs} bytes; DTBH={dt_size}; kernel={ks}; board={b[48:64].split(bytes([0]),1)[0].decode()}")
           PY
 
       - name: Build Samsung Exynos DTBH image
@@ -142,7 +148,7 @@ jobs:
           make -C mkbootimg
           mkbootimg/mkbootimg \
             --kernel kernel/arch/arm64/boot/Image \
-            --ramdisk stock/boot/ramdisk.packed \
+            --ramdisk stock/ramdisk.packed \
             --dt build/t536-dt.img \
             --base 0x10000000 \
             --kernel_offset 0x00008000 \
@@ -173,21 +179,21 @@ jobs:
           print("STOCK:", stock)
           print("NEW:", new)
           assert stock["page_size"] == 2048 and stock["dt_magic"] == b"DTBH"
-          assert stock["dt_size"] == os.path.getsize("stock/boot/dt.img")
+          assert stock["dt_size"] == os.path.getsize("stock/dt.img")
           assert new["page_size"] == 2048 and new["dt_magic"] == b"DTBH"
           assert new["dt_size"] == os.path.getsize("build/t536-dt.img")
           assert new["kernel_size"] == os.path.getsize("kernel/arch/arm64/boot/Image")
-          assert new["ramdisk_size"] == os.path.getsize("stock/boot/ramdisk.packed")
+          assert new["ramdisk_size"] == os.path.getsize("stock/ramdisk.packed")
           assert new["board"] == "SRPOL30A000KU"
           assert new["kernel_addr"] == "0x10008000"
           assert new["ramdisk_addr"] == "0x11000000"
           assert new["tags_addr"] == "0x10000100"
           # Confirm the newly built four-board DTBH table is byte-for-byte stock.
-          assert open("stock/boot/dt.img", "rb").read() == open("build/t536-dt.img", "rb").read()
+          assert open("stock/dt.img", "rb").read() == open("build/t536-dt.img", "rb").read()
           # Confirm each payload is at the expected page-aligned offset.
           boot = open("build/t536-test-boot.img", "rb").read()
           kernel = open("kernel/arch/arm64/boot/Image", "rb").read()
-          ramdisk = open("stock/boot/ramdisk.packed", "rb").read()
+          ramdisk = open("stock/ramdisk.packed", "rb").read()
           dt_image = open("build/t536-dt.img", "rb").read()
           page = new["page_size"]
           kernel_off = page
@@ -206,10 +212,10 @@ jobs:
       - name: Verify stock boot resources
         run: |
           set -euxo pipefail
-          cat stock/boot/img_info
-          test -s stock/boot/ramdisk.packed
-          test -s stock/boot/dt.img
-          sha256sum stock/boot/ramdisk.packed stock/boot/dt.img
+          test -s stock/boot.img
+          test -s stock/ramdisk.packed
+          test -s stock/dt.img
+          sha256sum stock/boot.img stock/ramdisk.packed stock/dt.img
 
       - name: Upload diagnostic build artifacts
         if: always()
@@ -228,9 +234,8 @@ jobs:
             kernel/modules.order
             kernel/**/*.ko
             kernel/lib/modules/**
-            stock/boot/img_info
-            stock/boot/ramdisk.packed
-            stock/boot/dt.img
+            stock/ramdisk.packed
+            stock/dt.img
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7
