@@ -18,56 +18,86 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y cargo
+          sudo apt-get install -y cargo python3
           cargo install --git https://github.com/topjohnwu/samloader-rs samloader
 
-      - name: Find exact AVG5 release in Samsung firmware history
+      - name: Find exact AVG5 release
         id: version
         run: |
           set -euo pipefail
           samloader check-update --model SM-T536 --region KOO --all | tee firmware-history.txt
           VERSION="$(grep -E '^T536KXU1AVG5/' firmware-history.txt | head -n 1 || true)"
           if [ -z "$VERSION" ]; then
-            echo "Samsung FUS history did not return the required AVG5 build. Refusing to substitute another version."
+            echo "Exact AVG5 not found; refusing to substitute another build."
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Exact AVG5 version found: $VERSION"
 
-      - name: Download only the AP component and extract boot.img
+      - name: Download AP and inspect exact AVG5 boot image
         run: |
           set -euo pipefail
           mkdir -p extracted
           samloader download --model SM-T536 --region KOO --version "${{ steps.version.outputs.version }}" --select ap --out-dir extracted --force
           AP_FILE="$(find extracted -maxdepth 1 -type f -iname 'AP_*.tar.md5' -print -quit)"
           test -n "$AP_FILE"
-          case "$AP_FILE" in
-            *T536KXU1AVG5*) ;;
-            *) echo "Unexpected AP filename: $AP_FILE"; exit 1 ;;
-          esac
-          tar -tf "$AP_FILE" | tee extracted/ap-contents.txt
-          BOOT_ENTRY="$(tar -tf "$AP_FILE" | grep -E '(^|/)boot.img$' | head -n 1 || true)"
+          case "$AP_FILE" in *T536KXU1AVG5*) ;; *) echo "Unexpected AP filename"; exit 1 ;; esac
+          tar -tf "$AP_FILE" > extracted/ap-contents.txt
+          BOOT_ENTRY="$(grep -E '(^|/)boot.img$' extracted/ap-contents.txt | head -n 1)"
           test -n "$BOOT_ENTRY"
           tar -xOf "$AP_FILE" "$BOOT_ENTRY" > extracted/boot.img
-          test -s extracted/boot.img
-          python3 - <<'PY'
-          from pathlib import Path
-          b = Path("extracted/boot.img").read_bytes()
-          if b[:8] != b"ANDROID!":
-              raise SystemExit("Invalid Android boot image magic")
-          print("Verified Android boot image magic; size:", len(b))
-          PY
-          sha256sum extracted/boot.img | tee extracted/boot.sha256
           samloader verify-md5 "$AP_FILE"
+          python3 - <<'PY'
+          import struct, hashlib, json, gzip
+          from pathlib import Path
+          p = Path("extracted/boot.img")
+          b = p.read_bytes()
+          assert b[:8] == b"ANDROID!", "Invalid Android boot image"
+          ks, ka, rs, ra, ss, sa, ta, page = struct.unpack_from("<8I", b, 8)
+          dt_size = struct.unpack_from("<I", b, 40)[0]
+          board = b[48:64].split(b"\\0",1)[0].decode(errors="replace")
+          align = lambda n: (n + page - 1) // page * page
+          ko = page
+          ro = ko + align(ks)
+          so = ro + align(rs)
+          do = so + align(ss)
+          kernel = b[ko:ko+ks]
+          ramdisk = b[ro:ro+rs]
+          Path("extracted/stock-kernel.bin").write_bytes(kernel)
+          Path("extracted/stock-ramdisk.img").write_bytes(ramdisk)
+          (Path("extracted/stock-ramdisk-format.txt")).write_text(
+              "gzip" if ramdisk[:2] == b"\\x1f\\x8b" else
+              "lz4" if ramdisk[:4] in (b"\\x02!\\x4c\\x18", b"\\x04!\\x4c\\x18") else
+              "unknown/raw")
+          info = {
+            "firmware":"SM-T536 KOO T536KXU1AVG5",
+            "boot_img_bytes":len(b), "sha256":hashlib.sha256(b).hexdigest(),
+            "kernel_bytes":ks, "kernel_address":hex(ka),
+            "ramdisk_bytes":rs, "ramdisk_address":hex(ra),
+            "second_bytes":ss, "tags_address":hex(ta),
+            "page_size":page, "dt_size":dt_size, "board":board,
+            "kernel_offset":ko, "ramdisk_offset":ro, "second_offset":so, "dt_offset":do,
+            "dt_magic":b[do:do+4].decode("ascii","replace")
+          }
+          Path("extracted/boot-header.json").write_text(json.dumps(info,indent=2))
+          Path("extracted/boot.sha256").write_text(info["sha256"]+"  boot.img\\n")
+          print(json.dumps(info,indent=2))
+          assert page == 2048
+          assert board == "SRPOL30A000KU"
+          assert b[do:do+4] == b"DTBH"
+          assert len(kernel) == ks and len(ramdisk) == rs
+          PY
 
-      - name: Upload verified AVG5 boot inspection artifact
+      - name: Upload compact AVG5 boot inspection files
         uses: actions/upload-artifact@v4
         with:
-          name: sm-t536-avg5-boot-inspection
+          name: sm-t536-avg5-boot-inspection-compact
           path: |
             extracted/boot.img
             extracted/boot.sha256
+            extracted/boot-header.json
+            extracted/stock-kernel.bin
+            extracted/stock-ramdisk.img
+            extracted/stock-ramdisk-format.txt
             extracted/ap-contents.txt
-            extracted/AP_*.tar.md5
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
