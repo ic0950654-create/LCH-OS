@@ -77,20 +77,38 @@ jobs:
           TOOLBIN="$(dirname "$GCC")"
           make ARCH=arm64 HOSTCFLAGS="-fcommon" CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" -j2 modules
 
-      - name: Check out stock T536 boot resources
-        uses: actions/checkout@v4
-        with:
-          repository: Exynos7870-labs/samsung_matisse10wifikx_dump
-          ref: matisse10wifikx-user-6.0.1-MMB29K-T536KXU1APF4-release-keys
-          path: stock
-          filter: blob:none
-          sparse-checkout: |
-            boot/img_info
-            boot/ramdisk.packed
-            boot/dt.img
-            boot/kernel
-            boot.img
-          sparse-checkout-cone-mode: false
+      - name: Download exact AVG5 stock ramdisk
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y cargo python3
+          cargo install --git https://github.com/topjohnwu/samloader-rs samloader
+          samloader check-update --model SM-T536 --region KOO --all | tee firmware-history.txt
+          VERSION="$(grep -E '^T536KXU1AVG5/' firmware-history.txt | head -n 1)"
+          test -n "$VERSION"
+          mkdir -p stock/extracted
+          samloader download --model SM-T536 --region KOO --version "$VERSION" --select ap --out-dir stock/extracted --force
+          AP_FILE="$(find stock/extracted -maxdepth 1 -type f -iname 'AP_*.tar.md5' -print -quit)"
+          test -n "$AP_FILE"
+          case "$AP_FILE" in *T536KXU1AVG5*) ;; *) echo "Unexpected AP package"; exit 1 ;; esac
+          samloader verify-md5 "$AP_FILE"
+          tar -tf "$AP_FILE" > stock/ap-contents.txt
+          BOOT_ENTRY="$(grep -E '(^|/)boot.img$' stock/ap-contents.txt | head -n 1)"
+          test -n "$BOOT_ENTRY"
+          tar -xOf "$AP_FILE" "$BOOT_ENTRY" > stock/boot.img
+          python3 - <<'PY'
+          import struct
+          from pathlib import Path
+          b=Path("stock/boot.img").read_bytes()
+          assert b[:8] == b"ANDROID!"
+          ks,ka,rs,ra,ss,sa,ta,page=struct.unpack_from("<8I",b,8)
+          assert page == 2048
+          ro=page+((ks+page-1)//page*page)
+          ramdisk=b[ro:ro+rs]
+          assert len(ramdisk)==rs and rs>0
+          Path("stock/ramdisk.packed").write_bytes(ramdisk)
+          print(f"AVG5 ramdisk extracted: {rs} bytes; kernel={ks}; board={b[48:64].split(bytes([0]),1)[0].decode()}")
+          PY
 
       - name: Build Samsung Exynos DTBH image
         run: |
