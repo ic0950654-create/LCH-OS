@@ -50,3 +50,10 @@ Test boot image SHA-256:
 This is a **test-only boot image**. It has passed static build and packaging checks, but it has **not** been boot-tested on physical hardware and must **not** be flashed yet.
 
 Before any device test, verify the exact device's Download Mode security/lock status, establish a complete stock-firmware recovery path, and prepare a backup. Do not use recovery images for other Tab 4 variants. A custom binary can affect Knox warranty status, and bootloader unlocking may erase user data.
+## Installed firmware check (2026-12-20)
+
+The target tablet reports build fingerprint version `MMB29K.T536KXU1AVG5` in Settings. Samsung's Korean update history identifies `T536KXU1AVG5` as the SM-T536 Android 6.0.1 release (KOO), released 2022-07-18. The existing test artifact above was assembled using stock resources from `T536KXU1APF4`, not AVG5.
+
+A separate public SM-T536 device-tree project also sets its build fingerprint to `T536KXU1AVG5`; its README instructs maintainers to extract proprietary files from matching stock firmware. This is useful evidence for the target build identity, but it does not prove that the APF4 boot resources or test image are interchangeable with AVG5.
+
+**Compatibility gate:** Do not flash the APF4-based `t536-test-boot.img` to the user's AVG5 tablet. Before making a device-specific boot image, obtain and inspect the exact KOO `T536KXU1AVG5` stock package (especially its boot image, ramdisk, DTBH table, and kernel), compare its partition/header details with the existing APF4 reference, and establish a verified stock restore path. The current device's FRP lock is ON; do not attempt bootloader unlocking or factory reset as part of this check.
