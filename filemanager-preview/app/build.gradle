@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.lch.os.files'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.lch.os.files'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '0.1.0'
+    }
+}
