@@ -1,0 +1,81 @@
+name: T536 kernel compile test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/t536-kernel-build.yml"
+      - "docs/TOOLCHAIN_GCC49_RESEARCH.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build-kernel:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out LCH OS
+        uses: actions/checkout@v4
+
+      - name: Check out original T536 kernel
+        uses: actions/checkout@v4
+        with:
+          repository: moooonje/matisse10wifikx_kernel
+          path: kernel
+          fetch-depth: 1
+
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex build-essential libssl-dev libncurses5-dev device-tree-compiler python3
+
+      - name: Download historical Android GCC 4.9
+        run: |
+          set -euxo pipefail
+          mkdir -p toolchain
+          curl -fL --retry 3 \
+            "https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/+/android-7.1.2_r38/aarch64-linux-android-4.9.tar.gz?format=TEXT" \
+            -o toolchain/archive.b64
+          base64 -d toolchain/archive.b64 > toolchain/archive.tar.gz
+          mkdir -p toolchain/gcc
+          tar -xzf toolchain/archive.tar.gz -C toolchain/gcc
+          GCC="$(find "$GITHUB_WORKSPACE/toolchain/gcc" -type f -name 'aarch64-linux-android-gcc' -print -quit)"
+          test -n "$GCC"
+          "$GCC" --version
+
+      - name: Configure T536 kernel
+        working-directory: kernel
+        run: |
+          set -euxo pipefail
+          GCC="$(find "$GITHUB_WORKSPACE/toolchain/gcc" -type f -name 'aarch64-linux-android-gcc' -print -quit)"
+          TOOLBIN="$(dirname "$GCC")"
+          make ARCH=arm64 CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" matisse10wifi_00_defconfig
+
+      - name: Build T536 device tree
+        working-directory: kernel
+        run: |
+          set -euxo pipefail
+          GCC="$(find "$GITHUB_WORKSPACE/toolchain/gcc" -type f -name 'aarch64-linux-android-gcc' -print -quit)"
+          TOOLBIN="$(dirname "$GCC")"
+          make ARCH=arm64 CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" -j2 arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dtb
+
+      - name: Build kernel image
+        working-directory: kernel
+        run: |
+          set -euxo pipefail
+          GCC="$(find "$GITHUB_WORKSPACE/toolchain/gcc" -type f -name 'aarch64-linux-android-gcc' -print -quit)"
+          TOOLBIN="$(dirname "$GCC")"
+          make ARCH=arm64 CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" -j2 Image.gz
+
+      - name: Upload diagnostic build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: t536-kernel-build-diagnostics
+          path: |
+            kernel/arch/arm64/boot/Image.gz
+            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dtb
+            kernel/.config
+          if-no-files-found: warn
+          retention-days: 7
