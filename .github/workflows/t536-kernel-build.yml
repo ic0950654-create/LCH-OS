@@ -164,6 +164,21 @@ jobs:
           assert new["kernel_addr"] == "0x10008000"
           assert new["ramdisk_addr"] == "0x11000000"
           assert new["tags_addr"] == "0x10000100"
+          # Confirm the newly built four-board DTBH table is byte-for-byte stock.
+          assert open("stock/boot/dt.img", "rb").read() == open("build/t536-dt.img", "rb").read()
+          # Confirm each payload is at the expected page-aligned offset.
+          boot = open("build/t536-test-boot.img", "rb").read()
+          kernel = open("kernel/arch/arm64/boot/Image", "rb").read()
+          ramdisk = open("stock/boot/ramdisk.packed", "rb").read()
+          dt_image = open("build/t536-dt.img", "rb").read()
+          page = new["page_size"]
+          kernel_off = page
+          ramdisk_off = page + align(new["kernel_size"], page)
+          second_off = ramdisk_off + align(new["ramdisk_size"], page)
+          dt_off = second_off + align(new["second_size"], page)
+          assert boot[kernel_off:kernel_off+len(kernel)] == kernel
+          assert boot[ramdisk_off:ramdisk_off+len(ramdisk)] == ramdisk
+          assert boot[dt_off:dt_off+len(dt_image)] == dt_image
           open("build/bootimg-validation.txt","w").write(
               "TEST-ONLY boot image structural checks passed.\n"
               f"Stock header: {stock}\nNew header: {new}\n"
@@ -193,6 +208,7 @@ jobs:
             kernel/.config
             kernel/Module.symvers
             kernel/modules.order
+            kernel/**/*.ko
             kernel/lib/modules/**
             stock/boot/img_info
             stock/boot/ramdisk.packed
