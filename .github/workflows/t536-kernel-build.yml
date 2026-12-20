@@ -51,6 +51,7 @@ jobs:
         working-directory: kernel
         run: |
           set -euxo pipefail
+          export HOSTCFLAGS="-fcommon"
           GCC="$(find "$GITHUB_WORKSPACE/toolchain/aarch64-linux-android-4.9" -type f -name 'aarch64-linux-android-gcc' -print -quit)"
           TOOLBIN="$(dirname "$GCC")"
           make ARCH=arm64 CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" -j2 arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dtb
@@ -59,6 +60,7 @@ jobs:
         working-directory: kernel
         run: |
           set -euxo pipefail
+          export HOSTCFLAGS="-fcommon"
           GCC="$(find "$GITHUB_WORKSPACE/toolchain/aarch64-linux-android-4.9" -type f -name 'aarch64-linux-android-gcc' -print -quit)"
           TOOLBIN="$(dirname "$GCC")"
           make ARCH=arm64 CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" -j2 Image.gz
