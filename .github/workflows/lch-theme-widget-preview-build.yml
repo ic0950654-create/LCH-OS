@@ -1,0 +1,41 @@
+name: LCH Theme and Widget preview builds
+
+on:
+  push:
+    paths:
+      - "theme-preview/**"
+      - "widget-preview/**"
+      - ".github/workflows/lch-theme-widget-preview-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [theme, widget]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        run: |
+          set -eux
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"; fi
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Build APK
+        working-directory: ${{ matrix.app == 'theme' && 'theme-preview' || 'widget-preview' }}
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lch-${{ matrix.app }}-preview
+          path: ${{ matrix.app == 'theme' && 'theme-preview' || 'widget-preview' }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
