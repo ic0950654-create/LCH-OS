@@ -33,15 +33,11 @@ jobs:
       - name: Download historical Android GCC 4.9
         run: |
           set -euxo pipefail
-          mkdir -p toolchain
-          curl -fL --retry 3 \
-            "https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/+/android-7.1.2_r38/aarch64-linux-android-4.9.tar.gz?format=TEXT" \
-            -o toolchain/archive.b64
-          base64 -d toolchain/archive.b64 > toolchain/archive.tar.gz
-          mkdir -p toolchain/gcc
-          tar -xzf toolchain/archive.tar.gz -C toolchain/gcc
-          GCC="$(find "$GITHUB_WORKSPACE/toolchain/gcc" -type f -name 'aarch64-linux-android-gcc' -print -quit)"
-          test -n "$GCC"
+          git clone --depth 1 --filter=blob:none --sparse --branch android-7.1.2_r38 \
+            https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64 toolchain/aosp-gcc
+          git -C toolchain/aosp-gcc sparse-checkout set aarch64-linux-android-4.9
+          GCC="$GITHUB_WORKSPACE/toolchain/aosp-gcc/aarch64-linux-android-4.9/bin/aarch64-linux-android-gcc"
+          test -x "$GCC"
           "$GCC" --version
 
       - name: Configure T536 kernel
