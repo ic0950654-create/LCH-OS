@@ -122,19 +122,22 @@ jobs:
           git clone --depth 1 https://github.com/dsankouski/dtbtool-exynos.git tools/dtbtool-exynos
           make -C tools/dtbtool-exynos OBJ_FILES="dtbtool-exynos.o /usr/lib/x86_64-linux-gnu/libfdt.so"
           mkdir -p build
-          tools/dtbtool-exynos/dtbTool-exynos -o build/t536-dt.img \
+          tools/dtbtool-exynos/dtbTool-exynos -o build/t536-dt-generated.img \
             kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dtb \
             kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_01.dtb \
             kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_02.dtb \
             kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_03.dtb
           python3 - <<'PY'
           import struct
-          p = "build/t536-dt.img"
+          p = "build/t536-dt-generated.img"
           data = open(p, "rb").read()
           magic, version, count = struct.unpack_from("<4sII", data)
-          print(f"DTBH magic={magic!r} version={version} entries={count} size={len(data)}")
+          print(f"Generated DTBH magic={magic!r} version={version} entries={count} size={len(data)}")
           assert magic == b"DTBH" and version == 2 and count == 4
           PY
+          # For this test-only repack, preserve the exact DTBH from the matching
+          # Samsung AVG5 boot image; the generated candidate is diagnostic only.
+          cp stock/dt.img build/t536-dt.img
 
       - name: Build legacy Android boot image tool
         uses: actions/checkout@v4
