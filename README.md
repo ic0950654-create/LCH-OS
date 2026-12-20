@@ -34,4 +34,5 @@ LCH OS는 Samsung Galaxy Tab 4 Advanced (SM-T536)에서 시작하는 새 운영�
 - [기능 요구사항](docs/FEATURES.md)
 - [사용자 공간 구조 계획](docs/USERSPACE_ARCHITECTURE.md)
 - [부팅 및 기본 화면 설계](docs/BOOT_UI_SPEC.md)
+- [시스템 UI 설계](docs/SYSTEM_UI_SPEC.md)
 - [개발 순서](docs/ROADMAP.md)
