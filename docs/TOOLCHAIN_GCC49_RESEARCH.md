@@ -40,3 +40,15 @@ The same Makefile defines the compiler and binutils through the `CROSS_COMPILE` 
 - The source tree's existing `build_kernel.sh` does not pin or download a toolchain and does not package an Android `boot.img`.
 - A successful kernel or DTB compile would not prove that the tablet can boot it.
 - No firmware is being flashed and no device partitions are being changed during this research.
+
+## Upstream historical pin identified
+
+The Android Open Source Project (AOSP) published this exact toolchain under:
+
+`platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9`
+
+AOSP tag `android-7.1.2_r38` resolves to toolchain commit:
+
+`6ca6746f5fafd7d1b162451dce2ae40741529e9e`
+
+This gives us an upstream, versioned source rather than relying on an unknown third-party download. The toolchain was later removed from Google's current branch when Android moved to LLVM, so CI must explicitly use the historical tag/commit and confirm the archive/download method before building. The exact tag is a candidate pin, not yet tested against the T536 kernel.
