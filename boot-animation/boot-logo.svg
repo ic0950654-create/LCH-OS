@@ -13,6 +13,6 @@
  <ellipse cx="250" cy="170" rx="270" ry="170" fill="#FFFFFF" opacity=".20" filter="url(#soft)"/>
  <ellipse cx="1050" cy="650" rx="330" ry="210" fill="#FFFFFF" opacity=".18" filter="url(#soft)"/>
  <text x="640" y="420" text-anchor="middle" dominant-baseline="middle"
-       font-family="DejaVu Sans, Arial, sans-serif" font-size="104" font-weight="600"
-       letter-spacing="3" fill="#FFFFFF">LCH OS</text>
+       font-family="DejaVu-Sans" font-size="104" font-weight="600"
+       fill="#FFFFFF">LCH OS</text>
 </svg>
