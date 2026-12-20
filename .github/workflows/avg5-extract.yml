@@ -1,89 +1,83 @@
-name: Extract SM-T536 AVG5 boot image
+name: Download and inspect SM-T536 AVG5 firmware
 
 on:
+  push:
+    paths:
+      - ".github/workflows/avg5-extract.yml"
   workflow_dispatch:
-    inputs:
-      samfw_direct_url:
-        description: "Direct download link copied from SamFW's Download SamFw Server button"
-        required: true
-        type: string
 
 permissions:
   contents: read
 
 jobs:
-  extract-avg5-boot:
+  download-and-inspect:
     runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
-      - name: Validate requested firmware URL
-        env:
-          FIRMWARE_URL: ${{ inputs.samfw_direct_url }}
+      - name: Install Samsung firmware downloader
         run: |
-          set -euo pipefail
-          case "$FIRMWARE_URL" in
-            https://*) ;;
-            *) echo "A secure HTTPS download link is required."; exit 1 ;;
-          esac
-          echo "URL provided; firmware identity will be checked after download."
+          python3 -m pip install --upgrade pip
+          python3 -m pip install git+https://github.com/samloader/samloader.git
 
-      - name: Download exact AVG5 AP archive
-        env:
-          FIRMWARE_URL: ${{ inputs.samfw_direct_url }}
+      - name: Download exact Korean AVG5 firmware from Samsung FUS
         run: |
           set -euo pipefail
           mkdir -p incoming extracted
-          curl --fail --location --retry 5 --retry-all-errors \
-            --connect-timeout 30 --max-time 5400 \
-            "$FIRMWARE_URL" \
-            --output incoming/AP_T536KXU1AVG5.tar.zip
-          test -s incoming/AP_T536KXU1AVG5.tar.zip
-          file incoming/AP_T536KXU1AVG5.tar.zip
-          sha256sum incoming/AP_T536KXU1AVG5.tar.zip | tee extracted/download.sha256
+          VERSION="$(samloader -m SM-T536 -r KOO checkupdate)"
+          echo "Samsung FUS version: $VERSION"
+          case "$VERSION" in
+            T536KXU1AVG5/*) ;;
+            *) echo "Samsung server did not report the expected AVG5 build; refusing to download."; exit 1 ;;
+          esac
+          echo "$VERSION" > extracted/fus-version.txt
+          samloader -m SM-T536 -r KOO download -v "$VERSION" -O incoming -M
+          ENC="$(find incoming -maxdepth 1 -type f -name '*.enc*' -print -quit)"
+          test -n "$ENC"
+          samloader -m SM-T536 -r KOO decrypt -v "$VERSION" -V 4 -i "$ENC" -o incoming/firmware.zip
+          test -s incoming/firmware.zip
+          md5sum incoming/firmware.zip | tee extracted/full-firmware.md5
+          echo "002ed3d2cb766483ba0105ae48ab2717  incoming/firmware.zip" | md5sum -c -
 
-      - name: Verify archive identity and extract boot image
+      - name: Extract and verify SM-T536 boot image
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import zipfile, pathlib, sys
-          zpath = pathlib.Path("incoming/AP_T536KXU1AVG5.tar.zip")
+          import zipfile, pathlib
+          zpath = pathlib.Path("incoming/firmware.zip")
           with zipfile.ZipFile(zpath) as z:
               names = z.namelist()
-              candidates = [n for n in names if n.endswith(".tar.md5")]
-              if len(candidates) != 1:
-                  raise SystemExit(f"Expected one .tar.md5 inside AP ZIP, found: {candidates}")
-              name = candidates[0]
-              if "T536KXU1AVG5" not in name:
-                  raise SystemExit(f"Wrong AP archive: {name}")
-              z.extract(name, "incoming")
-              print("Verified AP filename:", name)
+              aps = [n for n in names if n.startswith("AP_") and n.endswith(".tar.md5")]
+              if len(aps) != 1:
+                  raise SystemExit(f"Expected one AP tar.md5, found: {aps}")
+              ap = aps[0]
+              if "T536KXU1AVG5" not in ap:
+                  raise SystemExit(f"Wrong AP package: {ap}")
+              pathlib.Path("incoming/AP.tar.md5").write_bytes(z.read(ap))
+              print("Verified AP:", ap)
           PY
-          AP_TAR="$(find incoming -type f -name '*.tar.md5' -print -quit)"
-          test -n "$AP_TAR"
-          tar -tf "$AP_TAR" | tee extracted/ap-contents.txt
-          BOOT_ENTRY="$(tar -tf "$AP_TAR" | grep -E '(^|/)boot\.img$' | head -n 1 || true)"
+          tar -tf incoming/AP.tar.md5 | tee extracted/ap-contents.txt
+          BOOT_ENTRY="$(tar -tf incoming/AP.tar.md5 | grep -E '(^|/)boot.img$' | head -n 1 || true)"
           test -n "$BOOT_ENTRY"
-          tar -xOf "$AP_TAR" "$BOOT_ENTRY" > extracted/boot.img
+          tar -xOf incoming/AP.tar.md5 "$BOOT_ENTRY" > extracted/boot.img
           test -s extracted/boot.img
           sha256sum extracted/boot.img | tee extracted/boot.sha256
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("extracted/boot.img")
-          b = p.read_bytes()
+          b = Path("extracted/boot.img").read_bytes()
           if b[:8] != b"ANDROID!":
-              raise SystemExit("Extracted boot.img does not have the legacy Android boot magic")
-          print("boot.img size:", len(b))
-          print("boot.img header magic:", b[:8])
+              raise SystemExit("Invalid Android boot image magic")
+          print("AVG5 boot.img size:", len(b))
           PY
 
-      - name: Upload AVG5 boot inspection files
+      - name: Upload verified AVG5 inspection artifact
         uses: actions/upload-artifact@v4
         with:
           name: sm-t536-avg5-boot-inspection
           path: |
             extracted/boot.img
             extracted/boot.sha256
-            extracted/download.sha256
+            extracted/full-firmware.md5
+            extracted/fus-version.txt
             extracted/ap-contents.txt
           if-no-files-found: error
           retention-days: 7
