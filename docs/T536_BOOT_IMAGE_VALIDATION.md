@@ -58,20 +58,40 @@ A separate public SM-T536 device-tree project also sets its build fingerprint to
 
 **Compatibility gate:** Do not flash the APF4-based `t536-test-boot.img` to the user's AVG5 tablet. Before making a device-specific boot image, obtain and inspect the exact KOO `T536KXU1AVG5` stock package (especially its boot image, ramdisk, DTBH table, and kernel), compare its partition/header details with the existing APF4 reference, and establish a verified stock restore path. The current device's FRP lock is ON; do not attempt bootloader unlocking or factory reset as part of this check.
 
-## Exact AVG5 stock package located (2026-12-20)
+## Exact AVG5 stock boot resources extracted (2026-12-20)
 
-A matching South Korea KOO full firmware listing is available for SM-T536:
-- PDA/AP: `T536KXU1AVG5`
-- CSC: `T536KOO1AVG5`
-- Android: 6.0.1
-- Build date: `20220718162951`
-- Listed full package size: 1.37 GB
-- Listed package MD5: `002ed3d2cb766483ba0105ae48ab2717`
-- Listing: SamFW SM-T536/KOO/T536KXU1AVG5 (third-party distribution listing describing Samsung-server firmware)
+The automated GitHub Actions firmware-inspection run completed successfully:
+- Run: `50650988593`
+- Artifact: `sm-t536-avg5-boot-inspection-compact` (17,861,086 bytes)
+- Exact firmware: SM-T536 KOO `T536KXU1AVG5`
+- AP archive MD5 verification completed successfully before extraction.
 
-The listing exposes separate AP (1.31 GB), BL (1.13 MB), and CSC (29.36 MB) archives. The AP archive is the relevant candidate to inspect for the boot image and other AP partitions. **The package has only been located, not downloaded or cryptographically verified in this build environment.** Its listed MD5 is a reference value, not a verification result. Do not flash this package or any extracted component; use it only as a source for offline inspection after its integrity and exact contents are verified.
+Extracted stock boot image details:
+- `boot.img`: 17,348,896 bytes; SHA-256 `d17a831a05aa05717e16fcffab1921e367f6b002a1f35a5a7a6904a967c29762`
+- Stock kernel payload: 14,176,944 bytes
+- Stock ramdisk payload: 2,706,141 bytes; gzip format
+- Stock DTBH payload: 460,800 bytes
+- Page size: 2048
+- Board: `SRPOL30A000KU`
+- Kernel address: `0x10008000`
+- Ramdisk address: `0x11000000`
+- Tags address: `0x10000100`
+- DTBH magic/version/entries: `DTBH`, version 2, four entries.
 
+The compact artifact contains the exact AVG5 `boot.img`, extracted kernel, ramdisk, DTBH table, header JSON, and checksums. This replaces the earlier statement that the AVG5 AP archive had not yet been downloaded or inspected.
 
-## AVG5 source availability check (2026-12-20)
+## Latest packaging attempt and correction
 
-A public GitHub code search for the exact AP archive name and CSC build string did not find a repository-hosted AVG5 firmware binary. The SamFW listing exposes the AP archive download entry, but this session has not obtained the 1.31 GB archive bytes. Therefore no AVG5 boot image, ramdisk, DTBH table, or kernel has yet been extracted or inspected. The next engineering gate remains downloading the exact AP archive from a trusted source, verifying the full package against its published checksum where applicable, then inspecting its contents offline. No device-side action is required for this research step.
+The kernel image and four T536 device-tree blobs compiled successfully in run `50650886171`, but repacking stopped because the workflow referenced `stock/boot/ramdisk.packed` even though the extraction step had written `stock/ramdisk.packed`. The verification step also referenced an old directory layout for the DTBH payload.
+
+The workflow was corrected in commit `8019c1035e3f11a9e73808122efc663a9ec22973`:
+- Extract the stock ramdisk and DTBH directly from the exact AVG5 boot image.
+- Use consistent `stock/ramdisk.packed` and `stock/dt.img` paths.
+- Compare the newly built DTBH image byte-for-byte with the exact AVG5 DTBH payload.
+- Verify the stock boot resources from the paths actually produced by extraction.
+
+A new GitHub Actions run (run number 14) was queued after this correction. Its result must be checked before claiming that the test boot image was successfully repacked.
+
+## Safety status
+
+Any generated boot image remains test-only. It has not been boot-tested on physical hardware and must not be flashed. The current tablet's FRP lock is ON. Do not attempt bootloader unlocking, FRP bypass, factory reset, or device flashing as part of this offline build/inspection work. A complete stock restore path and a safe hardware test plan are still required.
