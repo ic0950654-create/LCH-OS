@@ -1,0 +1,4 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.lch.os.security'; compileSdk 35
+ defaultConfig { applicationId 'com.lch.os.security'; minSdk 23; targetSdk 28; versionCode 1; versionName '0.1-preview' }
+}
