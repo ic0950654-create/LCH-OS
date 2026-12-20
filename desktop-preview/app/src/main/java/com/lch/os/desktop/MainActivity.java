@@ -8,7 +8,7 @@ public class MainActivity extends Activity {
  clock=new TextView(this); clock.setTextColor(0xff46516a); bar.addView(clock); area=new LinearLayout(this); area.setOrientation(1); area.setPadding(14,16,14,14); root.addView(area,new LinearLayout.LayoutParams(-1,0,1));
  TextView welcome=new TextView(this); welcome.setText("안녕하세요!\nLCH 데스크톱 미리보기"); welcome.setTextSize(24); welcome.setTypeface(null,1); welcome.setTextColor(0xff46516a); area.addView(welcome);
  addWindow("파일","파일 관리자 창 예시"); addWindow("메모","메모 창 예시"); addWindow("설정","설정 창 예시");
- LinearLayout dock=new LinearLayout(this); dock.setGravity(Gravity.CENTER); dock.setPadding(8,8,8,8); dock.setBackgroundColor(0xddffffff); root.addView(dock); for(String s:new String[]{"홈","파일","브라우저","설정"}){Button b=new Button(this);b.setText(s);dock.addView(b);}
+ LinearLayout dock=new LinearLayout(this); dock.setGravity(Gravity.CENTER); dock.setPadding(8,8,8,8); dock.setBackgroundColor(0xddffffff); root.addView(dock); for(String s:new String[]{"홈","파일","브라우저","설정"}){Button navButton=new Button(this);navButton.setText(s);dock.addView(navButton);}
  tick(); new Handler().postDelayed(new Runnable(){public void run(){tick();new Handler().postDelayed(this,1000);}},1000);
  }
  void addWindow(String a,String b){LinearLayout w=new LinearLayout(this);w.setOrientation(1);w.setPadding(12,10,12,10);GradientDrawable bg=new GradientDrawable();bg.setColor(0xeeffffff);bg.setCornerRadius(16);w.setBackground(bg);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=10;area.addView(w,p);TextView t=new TextView(this);t.setText("▰ "+a);t.setTextSize(17);t.setTypeface(null,1);t.setTextColor(0xff46516a);w.addView(t);TextView d=new TextView(this);d.setText(b);d.setTextColor(0xff667085);w.addView(d);}
