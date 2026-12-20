@@ -1,0 +1,13 @@
+package com.lch.os.recorder;
+import android.app.*;import android.os.*;import android.Manifest;import android.content.pm.PackageManager;import android.graphics.drawable.*;import android.view.*;import android.widget.*;import android.media.*;import java.io.*;
+public class MainActivity extends Activity{
+ MediaRecorder rec;File file;TextView state;Button btn;
+ public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xFFDCEFFA);getWindow().setNavigationBarColor(0xFFFAE6EF);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+ LinearLayout p=new LinearLayout(this);p.setOrientation(1);p.setGravity(Gravity.CENTER);p.setPadding(24,24,24,24);p.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFFDCEFFA,0xFFFAE6EF}));
+ TextView h=new TextView(this);h.setText("LCH 녹음기");h.setTextSize(30);h.setTextColor(0xFF354254);p.addView(h);TextView mic=new TextView(this);mic.setText("🎙");mic.setTextSize(72);mic.setPadding(0,40,0,30);p.addView(mic);state=new TextView(this);state.setText("녹음할 준비가 됐어요");state.setTextSize(18);state.setTextColor(0xFF354254);p.addView(state);btn=new Button(this);btn.setText("녹음 시작");p.addView(btn);btn.setOnClickListener(v->{if(rec==null)startRec();else stopRec();});TextView f=new TextView(this);f.setText("녹음 파일은 앱 전용 음악 폴더에 저장됩니다.");f.setTextColor(0xFF536579);p.addView(f);setContentView(p);}
+ void startRec(){if(Build.VERSION.SDK_INT>=23&&checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},7);return;}try{File d=getExternalFilesDir(Environment.DIRECTORY_MUSIC);if(d==null)d=getFilesDir();file=new File(d,"LCH_recording_"+System.currentTimeMillis()+".m4a");rec=new MediaRecorder();rec.setAudioSource(MediaRecorder.AudioSource.MIC);rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);rec.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);rec.setOutputFile(file.getAbsolutePath());rec.prepare();rec.start();state.setText("녹음 중…");btn.setText("녹음 정지");}catch(Exception e){release();state.setText("녹음 시작 실패");}}
+ void stopRec(){try{rec.stop();state.setText("저장 완료: "+file.getName());}catch(Exception e){state.setText("녹음이 너무 짧아 저장되지 않았어요");}release();btn.setText("다시 녹음");}
+ void release(){if(rec!=null){try{rec.release();}catch(Exception e){}rec=null;}}
+ public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==7&&g.length>0&&g[0]==0)startRec();else state.setText("마이크 권한이 필요해요");}
+ protected void onDestroy(){if(rec!=null)stopRec();super.onDestroy();}
+}
