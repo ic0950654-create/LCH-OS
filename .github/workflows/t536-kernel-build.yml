@@ -54,10 +54,10 @@ jobs:
           export HOSTCFLAGS="-fcommon"
           GCC="$(find "$GITHUB_WORKSPACE/toolchain/aarch64-linux-android-4.9" -type f -name 'aarch64-linux-android-gcc' -print -quit)"
           TOOLBIN="$(dirname "$GCC")"
-          make ARCH=arm64 HOSTCFLAGS="-fcommon" CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" -j2 \\
-            exynos7870-matisse10wifi_kor_open_00.dtb \\
-            exynos7870-matisse10wifi_kor_open_01.dtb \\
-            exynos7870-matisse10wifi_kor_open_02.dtb \\
+          make ARCH=arm64 HOSTCFLAGS="-fcommon" CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" -j2 \
+            exynos7870-matisse10wifi_kor_open_00.dtb \
+            exynos7870-matisse10wifi_kor_open_01.dtb \
+            exynos7870-matisse10wifi_kor_open_02.dtb \
             exynos7870-matisse10wifi_kor_open_03.dtb
 
       - name: Build kernel image
@@ -98,10 +98,10 @@ jobs:
           git clone --depth 1 https://github.com/dsankouski/dtbtool-exynos.git tools/dtbtool-exynos
           make -C tools/dtbtool-exynos OBJ_FILES="dtbtool-exynos.o /usr/lib/x86_64-linux-gnu/libfdt.so"
           mkdir -p build
-          tools/dtbtool-exynos/dtbTool-exynos -o build/t536-dt.img \\
-            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dtb \\
-            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_01.dtb \\
-            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_02.dtb \\
+          tools/dtbtool-exynos/dtbTool-exynos -o build/t536-dt.img \
+            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dtb \
+            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_01.dtb \
+            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_02.dtb \
             kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_03.dtb
           python3 - <<'PY'
           import struct
@@ -122,17 +122,17 @@ jobs:
         run: |
           set -euxo pipefail
           make -C mkbootimg
-          mkbootimg/mkbootimg \\
-            --kernel kernel/arch/arm64/boot/Image \\
-            --ramdisk stock/boot/ramdisk.packed \\
-            --dt build/t536-dt.img \\
-            --base 0x10000000 \\
-            --kernel_offset 0x00008000 \\
-            --ramdisk_offset 0x01000000 \\
-            --tags_offset 0x00000100 \\
-            --pagesize 2048 \\
-            --board SRPOL30A000KU \\
-            --cmdline "" \\
+          mkbootimg/mkbootimg \
+            --kernel kernel/arch/arm64/boot/Image \
+            --ramdisk stock/boot/ramdisk.packed \
+            --dt build/t536-dt.img \
+            --base 0x10000000 \
+            --kernel_offset 0x00008000 \
+            --ramdisk_offset 0x01000000 \
+            --tags_offset 0x00000100 \
+            --pagesize 2048 \
+            --board SRPOL30A000KU \
+            --cmdline "" \
             --output build/t536-test-boot.img
           python3 - <<'PY'
           import os, struct
