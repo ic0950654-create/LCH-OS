@@ -14,11 +14,7 @@ for i in $(seq 0 29); do
   else
     opacity="1.000"
   fi
-  rsvg-convert -w 1280 -h 800 "$SRC" > "$OUT/part0/frame$(printf '%03d' "$i").png"
-  if [ "$opacity" != "1.000" ]; then
-    convert "$OUT/part0/frame$(printf '%03d' "$i").png" -channel A -evaluate multiply "$opacity" +channel "$OUT/part0/tmp.png"
-    mv "$OUT/part0/tmp.png" "$OUT/part0/frame$(printf '%03d' "$i").png"
-  fi
+  convert -background none "$SRC" -resize 1280x800! -channel A -evaluate multiply "$opacity" +channel "$OUT/part0/frame$(printf '%03d' "$i").png"
 done
 printf '1280 800 30\np 1 0 part0\n' > "$OUT/desc.txt"
 (cd "$OUT" && zip -q -r "$ZIP" desc.txt part0)
