@@ -27,6 +27,8 @@
 - 실제 기기에서 반복 테스트
 
 ## 현재 상태 (2026-12-21)
+- 사용자 공간 구조 계획(docs/USERSPACE_ARCHITECTURE.md)과 부팅/홈 UI 설계(docs/BOOT_UI_SPEC.md)를 추가함.
+- 커널 재빌드 run 50691984502는 원본 AVG5 DTBH를 보존하도록 수정한 뒤 실행 대기 상태였으며, 최종 성공 여부는 별도 확인 필요.
 - SM-T536 KOO AVG5와 정확히 일치하는 삼성 펌웨어 AP 다운로드 및 AP MD5 검증 성공.
 - AVG5 원본 boot.img 추출 성공. 크기 17,348,896 bytes, SHA-256 d17a831a05aa05717e16fcffab1921e367f6b002a1f35a5a7a6904a967c29762.
 - Android boot header에서 kernel/ramdisk 크기와 주소, page size 2048, board SRPOL30A000KU, DTBH 확인.
