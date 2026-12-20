@@ -28,7 +28,7 @@ jobs:
       - name: Install host build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex build-essential libssl-dev libncurses5-dev device-tree-compiler python3
+          sudo apt-get install -y bc bison flex build-essential libssl-dev libncurses5-dev device-tree-compiler libfdt-dev python3
 
       - name: Download historical Android GCC 4.9
         run: |
@@ -54,7 +54,11 @@ jobs:
           export HOSTCFLAGS="-fcommon"
           GCC="$(find "$GITHUB_WORKSPACE/toolchain/aarch64-linux-android-4.9" -type f -name 'aarch64-linux-android-gcc' -print -quit)"
           TOOLBIN="$(dirname "$GCC")"
-          make ARCH=arm64 HOSTCFLAGS="-fcommon" CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" -j2 exynos7870-matisse10wifi_kor_open_00.dtb
+          make ARCH=arm64 HOSTCFLAGS="-fcommon" CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" -j2 \\
+            exynos7870-matisse10wifi_kor_open_00.dtb \\
+            exynos7870-matisse10wifi_kor_open_01.dtb \\
+            exynos7870-matisse10wifi_kor_open_02.dtb \\
+            exynos7870-matisse10wifi_kor_open_03.dtb
 
       - name: Build kernel image
         working-directory: kernel
@@ -84,7 +88,87 @@ jobs:
             boot/img_info
             boot/ramdisk.packed
             boot/dt.img
+            boot/kernel
+            boot.img
           sparse-checkout-cone-mode: false
+
+      - name: Build Samsung Exynos DTBH image
+        run: |
+          set -euxo pipefail
+          git clone --depth 1 https://github.com/dsankouski/dtbtool-exynos.git tools/dtbtool-exynos
+          make -C tools/dtbtool-exynos OBJ_FILES="dtbtool-exynos.o /usr/lib/x86_64-linux-gnu/libfdt.so"
+          mkdir -p build
+          tools/dtbtool-exynos/dtbTool-exynos -o build/t536-dt.img \\
+            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dtb \\
+            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_01.dtb \\
+            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_02.dtb \\
+            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_03.dtb
+          python3 - <<'PY'
+          import struct
+          p = "build/t536-dt.img"
+          data = open(p, "rb").read()
+          magic, version, count = struct.unpack_from("<4sII", data)
+          print(f"DTBH magic={magic!r} version={version} entries={count} size={len(data)}")
+          assert magic == b"DTBH" and version == 2 and count == 4
+          PY
+
+      - name: Build legacy Android boot image tool
+        uses: actions/checkout@v4
+        with:
+          repository: osm0sis/mkbootimg
+          path: mkbootimg
+
+      - name: Repack test-only T536 boot image
+        run: |
+          set -euxo pipefail
+          make -C mkbootimg
+          mkbootimg/mkbootimg \\
+            --kernel kernel/arch/arm64/boot/Image \\
+            --ramdisk stock/boot/ramdisk.packed \\
+            --dt build/t536-dt.img \\
+            --base 0x10000000 \\
+            --kernel_offset 0x00008000 \\
+            --ramdisk_offset 0x01000000 \\
+            --tags_offset 0x00000100 \\
+            --pagesize 2048 \\
+            --board SRPOL30A000KU \\
+            --cmdline "" \\
+            --output build/t536-test-boot.img
+          python3 - <<'PY'
+          import os, struct
+          def align(n, a): return (n + a - 1) // a * a
+          def inspect(path):
+              b = open(path, "rb").read()
+              assert b[:8] == b"ANDROID!", f"{path}: bad boot magic"
+              ks, ka, rs, ra, ss, sa, ta, page = struct.unpack_from("<8I", b, 8)
+              dt_size = struct.unpack_from("<I", b, 40)[0]
+              board = b[48:64].split(b"\\0", 1)[0]
+              dt_off = page + align(ks, page) + align(rs, page) + align(ss, page)
+              dt_magic = b[dt_off:dt_off+4]
+              return {"file_size":len(b),"kernel_size":ks,"kernel_addr":hex(ka),
+                      "ramdisk_size":rs,"ramdisk_addr":hex(ra),"second_size":ss,
+                      "tags_addr":hex(ta),"page_size":page,"dt_size":dt_size,
+                      "board":board.decode(errors="replace"),"dt_offset":dt_off,
+                      "dt_magic":dt_magic}
+          stock = inspect("stock/boot.img")
+          new = inspect("build/t536-test-boot.img")
+          print("STOCK:", stock)
+          print("NEW:", new)
+          assert stock["page_size"] == 2048 and stock["dt_magic"] == b"DTBH"
+          assert stock["dt_size"] == os.path.getsize("stock/boot/dt.img")
+          assert new["page_size"] == 2048 and new["dt_magic"] == b"DTBH"
+          assert new["dt_size"] == os.path.getsize("build/t536-dt.img")
+          assert new["kernel_size"] == os.path.getsize("kernel/arch/arm64/boot/Image")
+          assert new["ramdisk_size"] == os.path.getsize("stock/boot/ramdisk.packed")
+          assert new["board"] == "SRPOL30A000KU"
+          assert new["kernel_addr"] == "0x10008000"
+          assert new["ramdisk_addr"] == "0x11000000"
+          assert new["tags_addr"] == "0x10000100"
+          open("build/bootimg-validation.txt","w").write(
+              "TEST-ONLY boot image structural checks passed.\n"
+              f"Stock header: {stock}\nNew header: {new}\n"
+              "This image has NOT been boot-tested and must not be flashed yet.\n")
+          PY
 
       - name: Verify stock boot resources
         run: |
@@ -100,8 +184,12 @@ jobs:
         with:
           name: t536-kernel-build-diagnostics
           path: |
+            kernel/arch/arm64/boot/Image
             kernel/arch/arm64/boot/Image.gz
-            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dtb
+            kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_*.dtb
+            build/t536-dt.img
+            build/t536-test-boot.img
+            build/bootimg-validation.txt
             kernel/.config
             kernel/Module.symvers
             kernel/modules.order
