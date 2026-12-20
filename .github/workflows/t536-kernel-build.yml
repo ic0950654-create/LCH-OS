@@ -33,10 +33,9 @@ jobs:
       - name: Download historical Android GCC 4.9
         run: |
           set -euxo pipefail
-          git clone --depth 1 --filter=blob:none --sparse --branch android-7.1.2_r38 \
-            https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64 toolchain/aosp-gcc
-          git -C toolchain/aosp-gcc sparse-checkout set aarch64-linux-android-4.9
-          GCC="$GITHUB_WORKSPACE/toolchain/aosp-gcc/aarch64-linux-android-4.9/bin/aarch64-linux-android-gcc"
+          git clone --depth 1 --branch android-7.1.2_r38 \
+            https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9 toolchain/aarch64-linux-android-4.9
+          GCC="$GITHUB_WORKSPACE/toolchain/aarch64-linux-android-4.9/bin/aarch64-linux-android-gcc"
           test -x "$GCC"
           "$GCC" --version
 
