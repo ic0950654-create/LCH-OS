@@ -70,3 +70,8 @@ A matching South Korea KOO full firmware listing is available for SM-T536:
 - Listing: SamFW SM-T536/KOO/T536KXU1AVG5 (third-party distribution listing describing Samsung-server firmware)
 
 The listing exposes separate AP (1.31 GB), BL (1.13 MB), and CSC (29.36 MB) archives. The AP archive is the relevant candidate to inspect for the boot image and other AP partitions. **The package has only been located, not downloaded or cryptographically verified in this build environment.** Its listed MD5 is a reference value, not a verification result. Do not flash this package or any extracted component; use it only as a source for offline inspection after its integrity and exact contents are verified.
+
+
+## AVG5 source availability check (2026-12-20)
+
+A public GitHub code search for the exact AP archive name and CSC build string did not find a repository-hosted AVG5 firmware binary. The SamFW listing exposes the AP archive download entry, but this session has not obtained the 1.31 GB archive bytes. Therefore no AVG5 boot image, ramdisk, DTBH table, or kernel has yet been extracted or inspected. The next engineering gate remains downloading the exact AP archive from a trusted source, verifying the full package against its published checksum where applicable, then inspecting its contents offline. No device-side action is required for this research step.
