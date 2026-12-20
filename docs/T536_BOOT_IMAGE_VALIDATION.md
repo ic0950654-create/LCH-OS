@@ -1,0 +1,52 @@
+# SM-T536 test boot image validation
+
+Date: 2026-12-20
+
+## Target
+
+- Device: Samsung Galaxy Tab 4 Advanced Wi-Fi
+- Model: SM-T536
+- Codename: matisse10wifikx
+- Stock base: Android 6.0.1, build T536KXU1APF4
+- Kernel source: `moooonje/matisse10wifikx_kernel`
+- Kernel source commit: `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`
+- Defconfig: `matisse10wifi_00_defconfig`
+- Toolchain: Android GCC 4.9 (android-7.1.2_r38)
+
+## Successful build
+
+GitHub Actions run: `50636703145`  
+LCH OS commit: `2a5ebb2dae8ea49afd9c981253b833abfa29d970`  
+Artifact ID: `17370786546` (expires 2026-12-27)
+
+Generated files:
+
+- `Image`: 14,169,392 bytes
+- `Image.gz`: 5,972,960 bytes
+- `t536-dt.img`: 460,800 bytes
+- `t536-test-boot.img`: 17,278,976 bytes
+- `ansi_cprng.ko`: 225,896 bytes
+- `cnss_sdio.ko`: 308,008 bytes
+
+## Validation results
+
+All GitHub Actions build and packaging steps completed successfully.
+
+- Kernel image built for ARM64; gzip integrity passed.
+- Decompressing `Image.gz` produces the exact `Image` bytes.
+- Four T536 board DTBs were built.
+- The generated Exynos DTBH image is byte-for-byte identical to the stock DTBH image (SHA-256: `d0b61f983f70d2cb0cb76f6fc3e170949a9ccfebe468e16f5dc33fc48468e2ef`).
+- The original stock ramdisk was retained.
+- The legacy Android boot image header matches the stock layout: page size 2048, board `SRPOL30A000KU`, kernel address `0x10008000`, ramdisk address `0x11000000`, tags address `0x10000100`.
+- Automated byte-for-byte checks confirmed that the new boot image contains the intended kernel, original ramdisk, and DTBH payload at the expected offsets.
+- Two ARM64 kernel modules were generated and included in the build artifact.
+
+Test boot image SHA-256:
+
+`ee4d395efeef5e3a479ec3be35a931dd04242c5b1ea19ea380a181dc1f2c7429`
+
+## Important status
+
+This is a **test-only boot image**. It has passed static build and packaging checks, but it has **not** been boot-tested on physical hardware and must **not** be flashed yet.
+
+Before any device test, verify the exact device's Download Mode security/lock status, establish a complete stock-firmware recovery path, and prepare a backup. Do not use recovery images for other Tab 4 variants. A custom binary can affect Knox warranty status, and bootloader unlocking may erase user data.
