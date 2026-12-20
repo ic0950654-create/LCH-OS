@@ -54,7 +54,7 @@ jobs:
           assert b[:8] == b"ANDROID!", "Invalid Android boot image"
           ks, ka, rs, ra, ss, sa, ta, page = struct.unpack_from("<8I", b, 8)
           dt_size = struct.unpack_from("<I", b, 40)[0]
-          board = b[48:64].split(b"\\0",1)[0].decode(errors="replace")
+          board = b[48:64].split(bytes([0]),1)[0].decode(errors="replace")
           align = lambda n: (n + page - 1) // page * page
           ko = page
           ro = ko + align(ks)
@@ -65,8 +65,8 @@ jobs:
           Path("extracted/stock-kernel.bin").write_bytes(kernel)
           Path("extracted/stock-ramdisk.img").write_bytes(ramdisk)
           (Path("extracted/stock-ramdisk-format.txt")).write_text(
-              "gzip" if ramdisk[:2] == b"\\x1f\\x8b" else
-              "lz4" if ramdisk[:4] in (b"\\x02!\\x4c\\x18", b"\\x04!\\x4c\\x18") else
+              "gzip" if ramdisk[:2] == bytes([0x1f,0x8b]) else
+              "lz4" if ramdisk[:4] in (bytes([0x02,0x21,0x4c,0x18]), bytes([0x04,0x21,0x4c,0x18])) else
               "unknown/raw")
           info = {
             "firmware":"SM-T536 KOO T536KXU1AVG5",
@@ -79,7 +79,7 @@ jobs:
             "dt_magic":b[do:do+4].decode("ascii","replace")
           }
           Path("extracted/boot-header.json").write_text(json.dumps(info,indent=2))
-          Path("extracted/boot.sha256").write_text(info["sha256"]+"  boot.img\\n")
+          Path("extracted/boot.sha256").write_text(info["sha256"]+"  boot.img"+chr(10))
           print(json.dumps(info,indent=2))
           assert page == 2048
           assert board == "SRPOL30A000KU"
