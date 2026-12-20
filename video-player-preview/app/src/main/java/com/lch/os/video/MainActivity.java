@@ -117,3 +117,5 @@ public class MainActivity extends Activity {
         if (videoView != null && videoView.isPlaying()) videoView.pause();
     }
 }
+
+// LCH video preview build trigger.
