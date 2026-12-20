@@ -142,7 +142,7 @@ jobs:
               assert b[:8] == b"ANDROID!", f"{path}: bad boot magic"
               ks, ka, rs, ra, ss, sa, ta, page = struct.unpack_from("<8I", b, 8)
               dt_size = struct.unpack_from("<I", b, 40)[0]
-              board = b[48:64].split(b"\\0", 1)[0]
+              board = b[48:64].split(b"\0", 1)[0]
               dt_off = page + align(ks, page) + align(rs, page) + align(ss, page)
               dt_magic = b[dt_off:dt_off+4]
               return {"file_size":len(b),"kernel_size":ks,"kernel_addr":hex(ka),
