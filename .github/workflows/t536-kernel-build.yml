@@ -65,6 +65,35 @@ jobs:
           TOOLBIN="$(dirname "$GCC")"
           make ARCH=arm64 HOSTCFLAGS="-fcommon" CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" -j2 Image.gz
 
+      - name: Build T536 kernel modules
+        working-directory: kernel
+        run: |
+          set -euxo pipefail
+          GCC="$(find "$GITHUB_WORKSPACE/toolchain/aarch64-linux-android-4.9" -type f -name 'aarch64-linux-android-gcc' -print -quit)"
+          TOOLBIN="$(dirname "$GCC")"
+          make ARCH=arm64 HOSTCFLAGS="-fcommon" CROSS_COMPILE="$TOOLBIN/aarch64-linux-android-" -j2 modules
+
+      - name: Check out stock T536 boot resources
+        uses: actions/checkout@v4
+        with:
+          repository: Exynos7870-labs/samsung_matisse10wifikx_dump
+          ref: matisse10wifikx-user-6.0.1-MMB29K-T536KXU1APF4-release-keys
+          path: stock
+          filter: blob:none
+          sparse-checkout: |
+            boot/img_info
+            boot/ramdisk.packed
+            boot/dt.img
+          sparse-checkout-cone-mode: false
+
+      - name: Verify stock boot resources
+        run: |
+          set -euxo pipefail
+          cat stock/boot/img_info
+          test -s stock/boot/ramdisk.packed
+          test -s stock/boot/dt.img
+          sha256sum stock/boot/ramdisk.packed stock/boot/dt.img
+
       - name: Upload diagnostic build artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -74,5 +103,12 @@ jobs:
             kernel/arch/arm64/boot/Image.gz
             kernel/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dtb
             kernel/.config
+            kernel/Module.symvers
+            kernel/modules.order
+            kernel/lib/modules/**
+            stock/boot/img_info
+            stock/boot/ramdisk.packed
+            stock/boot/dt.img
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7
