@@ -107,7 +107,7 @@ async function handle(request, env) {
     const key = `challenge:${installId}`, challenge = await env.ADMIN_KV.get(key, "json");
     if (!challenge) return json({ ok: false, error: "invalid_or_expired" }, 401);
     challenge.attempts += 1;
-    if (challenge.attempts >= 5) { await env.ADMIN_KV.delete(key); return json({ ok: false, error: "too_many_attempts" }, 429); }
+    if (challenge.attempts > 5) { await env.ADMIN_KV.delete(key); return json({ ok: false, error: "too_many_attempts" }, 429); }
     const expected = await hmac(env.CODE_SECRET, `${installId}:${code}`);
     if (expected !== challenge.digest) { await env.ADMIN_KV.put(key, JSON.stringify(challenge), { expirationTtl: 300 }); return json({ ok: false, error: "invalid_or_expired" }, 401); }
     await env.ADMIN_KV.delete(key);
