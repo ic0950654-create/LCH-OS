@@ -11,17 +11,17 @@
 - 갤러리: gallery-preview/
 - 음악: music-preview/
 - 동영상: video-player-preview/
-- 메모: memo-preview/
+- 메모: memo-preview/ — 자동 저장, TXT 가져오기/내보내기
 - 계산기: calculator-preview/
 - 시계: clock-preview/
 - 달력: calendar-preview/
 - 녹음기: recorder-preview/
-- 브라우저: browser-preview/
-- 앱 센터: appcenter-preview/
-- AI 도우미: ai-preview/
-- 백업/복원: backup-preview/
-- 네트워크: network-preview/
-- 기기 관리: devicecare-preview/
+- 브라우저: browser-preview/ — 즐겨찾기·최근 방문 기록, 검색어 검색, JavaScript/로컬 파일 접근 제한
+- 앱 센터: appcenter-preview/ — 설치된 LCH 앱 자동 검색 및 실행
+- AI 도우미: ai-preview/ — 오프라인 앱 실행/설정 명령; 생성형 AI 연결은 미구현
+- 백업/복원: backup-preview/ — 선택 파일 ZIP 백업/복원; 앱 데이터/시스템 전체 백업은 미지원
+- 네트워크: network-preview/ — 연결 상태 조회 및 Android Wi-Fi/무선/VPN 설정 열기
+- 기기 관리: devicecare-preview/ — 배터리 상태/온도/전압, RAM, 저장공간 표시 및 Android 설정 바로가기
 - 보안센터: security-preview/
 - 업데이트 센터: update-preview/
 - 테마 센터: theme-preview/
@@ -50,7 +50,7 @@
 GitHub Actions에서 각 앱의 APK 빌드와 아티팩트 업로드를 확인한 경우에만 성공으로 기록합니다. 앱별 빌드 결과는 Actions 실행 기록을 기준으로 확인합니다.
 
 ## 추가 미리보기 앱 및 빌드 상태
-- 다운로드 관리자: download-manager-preview/ — APK 빌드 성공 (실제 다운로드 엔진은 추가 구현 필요)
+- 다운로드 관리자: download-manager-preview/ — Android DownloadManager 연결 코드 추가; 최신 빌드/기기 다운로드 검증 대기
 - 문서 뷰어: document-viewer-preview/ — APK 빌드 성공 (TXT 표시, PDF 외부 앱 전달; Office/PDF 내장 렌더링 미구현)
 - 연락처: contacts-preview/ — APK 빌드 성공 (주소록 권한 승인 필요)
 - 검색 앱: search-preview/ — APK 빌드 성공 (설치 앱 및 주요 설정 검색; 파일 내용 검색 미구현)
@@ -77,3 +77,15 @@ GitHub Actions에서 각 앱의 APK 빌드와 아티팩트 업로드를 확인�
 5. 정확한 기기 소스/벤더 구성요소를 확보한 뒤 ROM 통합 가능성 평가
 
 설치·실행·하드웨어 제어가 확인되지 않은 기능은 미리보기 화면에만 표시하고 실제 작동한다고 안내하지 않는다.
+
+## 최근 기능 보강 (2026-12-21)
+- LCH 파일: 파일 형식별 SAF 선택 및 선택 파일 외부 앱 열기.
+- LCH 메모: 자동 저장과 TXT 가져오기/내보내기.
+- LCH Mail: 로컬 임시저장만 추가. 서버·도메인·OTP 설정은 보류.
+- LCH 브라우저: 즐겨찾기와 방문 기록, 안전한 URL 제한.
+- LCH 앱센터: 설치된 LCH 앱 검색/실행.
+- LCH 백업: 사용자가 직접 고른 파일의 ZIP 백업/복원.
+- LCH 도우미: 오프라인 앱 실행 및 시스템 설정 명령.
+- LCH 다운로드: Android DownloadManager 기반 다운로드 관리.
+- LCH 네트워크/기기 관리: 실제 연결/배터리/저장공간/RAM 상태 조회 및 Android 설정 진입점.
+- 위 기능은 소스 반영 상태이며, Actions 빌드 및 SM-T536 실기기 검증은 별도 확인이 필요합니다.
