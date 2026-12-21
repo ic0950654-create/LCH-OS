@@ -90,4 +90,4 @@ GitHub Actions에서 각 앱의 APK 빌드와 아티팩트 업로드를 확인�
 - LCH 네트워크/기기 관리: 실제 연결/배터리/저장공간/RAM 상태 조회 및 Android 설정 진입점.
 - 위 기능은 소스 반영 상태이며, Actions 빌드 및 SM-T536 실기기 검증은 별도 확인이 필요합니다.
 
-- 시스템 UI: systemui-preview/ — 실시간 시계/날짜, 빠른 설정의 Android 설정 바로가기, 사용자가 허용한 경우 활성 알림 최대 30개 미리보기. 실제 SystemUI 교체 아님.
+- 시스템 UI: systemui-preview/ — 실시간 시계/날짜, Wi-Fi·블루투스·비행기 모드·배터리 상태 표시, Android 설정 바로가기, 사용자가 허용한 경우 활성 알림 최대 30개 미리보기. 실제 SystemUI 교체 아님.
