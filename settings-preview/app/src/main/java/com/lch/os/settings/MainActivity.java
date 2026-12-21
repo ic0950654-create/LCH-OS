@@ -173,25 +173,49 @@ public class MainActivity extends Activity {
     private void showAdminPreview() {
         preparePage("LCH 관리자 패널", "문제 신고 관리 · 화면 미리보기");
         addInfoCard("미리보기 안내", "아래 신고는 화면 확인용 예시입니다. 실제 사용자 신고나 서버 자료가 아닙니다. 이메일 인증과 서버 연결은 아직 완료되지 않았습니다.");
+
+        LinearLayout filters = new LinearLayout(this);
+        filters.setOrientation(LinearLayout.HORIZONTAL);
+        filters.setPadding(0, 8, 0, 8);
+        String[] categories = {"전체", "시스템", "앱", "보안", "호환성"};
         String[][] samples = {
-            {"보안", "잠금 화면에서 알림 표시 설정이 저장되지 않아요.", "신규 · 예시"},
-            {"앱", "갤러리에서 사진 정렬이 바뀌지 않아요.", "확인 중 · 예시"},
-            {"호환성", "일부 화면의 글자가 작게 보여요.", "신규 · 예시"},
-            {"성능", "홈 화면을 열 때 잠깐 느려져요.", "해결 예정 · 예시"}
+            {"보안", "잠금 화면에서 알림 표시 설정이 저장되지 않아요.", "신규"},
+            {"앱", "갤러리에서 사진 정렬이 바뀌지 않아요.", "확인 중"},
+            {"호환성", "일부 화면의 글자가 작게 보여요.", "신규"},
+            {"시스템", "홈 화면을 열 때 잠깐 느려져요.", "해결 예정"},
+            {"앱", "메모 앱에서 긴 글을 저장할 때 오류가 나요.", "확인 중"}
         };
-        for (String[] sample : samples) {
-            LinearLayout card = vertical();
-            card.setPadding(16, 14, 16, 14);
-            card.setBackground(rounded(0xF8FFFFFF, 20));
-            card.addView(text(sample[0] + " · " + sample[2], 16, true));
-            TextView detail = text(sample[1], 14, false);
-            detail.setPadding(0, 8, 0, 0);
-            card.addView(detail);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-            p.topMargin = 10;
-            page.addView(card, p);
+        LinearLayout reportList = vertical();
+        page.addView(text("신고 필터", 18, true));
+        page.addView(filters);
+        page.addView(reportList);
+
+        for (String category : categories) {
+            Button filter = new Button(this);
+            filter.setText(category);
+            filters.addView(filter, new LinearLayout.LayoutParams(0, -2, 1));
+            filter.setOnClickListener(v -> {
+                reportList.removeAllViews();
+                int shown = 0;
+                for (String[] sample : samples) {
+                    if (!category.equals("전체") && !category.equals(sample[0])) continue;
+                    LinearLayout card = vertical();
+                    card.setPadding(16, 14, 16, 14);
+                    card.setBackground(rounded(0xF8FFFFFF, 20));
+                    card.addView(text(sample[0] + " · " + sample[2], 16, true));
+                    TextView detail = text(sample[1], 14, false);
+                    detail.setPadding(0, 8, 0, 0);
+                    card.addView(detail);
+                    LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+                    p.topMargin = 10;
+                    reportList.addView(card, p);
+                    shown++;
+                }
+                if (shown == 0) reportList.addView(text("해당 신고가 없습니다.", 14, false));
+            });
         }
-        addInfoCard("관리 기능", "실제 신고 조회, 상태 변경, 답변 및 수정 업데이트 연결은 관리자 인증 서버 배포 후 연결할 예정입니다.");
+        filters.getChildAt(0).performClick();
+        addInfoCard("관리 기능", "현재 카테고리 필터는 예시 신고에만 작동합니다. 실제 신고 조회, 상태 변경, 답변 및 수정 업데이트 연결은 관리자 인증 서버 배포 후 연결할 예정입니다.");
         TextView back = text("‹  인증 화면으로 돌아가기", 16, true);
         back.setPadding(14, 18, 14, 18);
         back.setOnClickListener(v -> showEmailAuth());
