@@ -10,7 +10,7 @@ LCH OS 0.1은 현재 Android 6.0.1(API 23) 기기용 앱 미리보기 모음입�
 - 관리자 이메일 인증 및 신고 서버 연결 코드는 준비 단계이며, 사용자가 이메일 설정을 추후로 미루기로 했으므로 현재 서버 배포/도메인 설정은 진행하지 않습니다.
 
 ## 통합 미리보기 패키지
-GitHub Actions의 LCH OS 0.1 integrated preview pack 워크플로가 33개 앱의 APK를 각각 빌드한 뒤 하나의 ZIP으로 묶습니다.
+GitHub Actions의 LCH OS 0.1 integrated preview pack 워크플로가 33개 앱의 APK를 각각 빌드한 뒤 하나의 ZIP으로 묶습니다. 빌드 동시 실행은 4개로 제한하고, 각 APK 산출물과 최종 ZIP 무결성 및 APK 33개 포함 여부를 검사합니다. 빌드 산출물은 14일간 보관됩니다.
 산출물 이름: LCH-OS-0.1-integrated-preview-pack
 ZIP 안에는 앱별 APK와 INSTALL-KO.txt, SHA256SUMS.txt가 들어갑니다.
 ZIP은 앱 모음이며 하나의 설치 파일이 아닙니다. 압축을 풀고 필요한 APK를 개별 설치해야 합니다. 홈 화면에서 앱을 열려면 해당 앱 APK도 설치되어 있어야 합니다.
