@@ -69,17 +69,19 @@ public class MainActivity extends Activity {
 
     private void showSettings() {
         preparePage("설정", "LCH OS를 내 방식대로 꾸며 보세요");
-        TextView search = text("⌕   설정 검색", 15, false);
+        TextView search = text("설정 검색", 15, false);
         search.setPadding(16, 14, 16, 14);
         search.setBackground(rounded(0xF8FFFFFF, 22));
         page.addView(search);
         search.setOnClickListener(v -> showSettingsSearch());
 
-        addSection(page, "연결", new String[]{"◉   Wi-Fi", "ᛒ   Bluetooth", "✈   비행기 모드"});
-        addSection(page, "기기", new String[]{"☼   디스플레이", "♫   소리와 진동", "▣   저장공간", "▰   배터리"});
-        addSection(page, "개인 설정", new String[]{"◐   테마와 배경화면", "⌑   글꼴과 화면 크기", "◷   날짜와 시간", "文   언어 및 입력", "♿   접근성"});
-        addSection(page, "보안 및 시스템", new String[]{"☷   알림 및 빠른 설정", "♢   개인정보 보호", "♧   앱과 권한", "⌖   위치", "▣   보안 설정", "☷   계정 및 동기화", "⟳   시스템 업데이트", "ⓘ   태블릿 정보", "🔐   관리자 패널"});
-        TextView foot = text("LCH OS 설정 미리보기 · 0.3.0", 12, false);
+        addSection(page, "연결", new String[]{"Wi-Fi", "Bluetooth", "비행기 모드", "VPN 및 네트워크"});
+        addSection(page, "기기", new String[]{"디스플레이", "소리와 진동", "저장공간", "배터리 및 전원"});
+        addSection(page, "개인 설정", new String[]{"테마와 배경화면", "글꼴과 화면 크기", "날짜와 시간", "언어 및 입력", "접근성"});
+        addSection(page, "알림 및 앱", new String[]{"알림 및 빠른 설정", "앱과 권한", "기본 앱"});
+        addSection(page, "보안 및 개인정보", new String[]{"개인정보 보호", "위치", "보안 설정", "계정 및 동기화"});
+        addSection(page, "시스템", new String[]{"운영체제 선택", "시스템 업데이트", "백업 및 복원", "태블릿 정보"});
+        TextView foot = text("LCH OS 설정 미리보기 · 0.4.0", 12, false);
         foot.setGravity(Gravity.CENTER);
         foot.setPadding(0, 18, 0, 0);
         page.addView(foot);
@@ -97,7 +99,7 @@ public class MainActivity extends Activity {
             .setNegativeButton("취소", null)
             .setPositiveButton("검색", (dialog, which) -> {
                 String q = query.getText().toString().trim().toLowerCase(java.util.Locale.KOREA);
-                String[] options = {"Wi-Fi","Bluetooth","비행기 모드","디스플레이","소리와 진동","저장공간","배터리","테마와 배경화면","글꼴과 화면 크기","날짜와 시간","언어 및 입력","접근성","알림 및 빠른 설정","개인정보 보호","앱과 권한","위치","보안 설정","계정 및 동기화","시스템 업데이트","태블릿 정보"};
+                String[] options = {"Wi-Fi","Bluetooth","비행기 모드","VPN 및 네트워크","디스플레이","소리와 진동","저장공간","배터리 및 전원","테마와 배경화면","글꼴과 화면 크기","날짜와 시간","언어 및 입력","접근성","알림 및 빠른 설정","개인정보 보호","앱과 권한","기본 앱","위치","보안 설정","계정 및 동기화","운영체제 선택","시스템 업데이트","백업 및 복원","태블릿 정보"};
                 java.util.ArrayList<String> matches = new java.util.ArrayList<>();
                 for (String option : options) if (q.isEmpty() || option.toLowerCase(java.util.Locale.KOREA).contains(q)) matches.add(option);
                 if (matches.isEmpty()) {
@@ -139,6 +141,10 @@ public class MainActivity extends Activity {
 
     private void openSetting(String name) {
         try {
+            if (name.contains("운영체제 선택")) { showUnavailable("운영체제 선택", "SM-T536 부트로더의 멀티부팅 지원이 확인되면 사용할 수 있어요."); return; }
+            if (name.contains("백업 및 복원")) { launchPackage("com.lch.os.backup"); return; }
+            if (name.contains("기본 앱")) { showUnavailable("기본 앱", "실제 기본 앱 지정은 LCH OS 시스템 통합 후 지원돼요."); return; }
+            if (name.contains("VPN 및 네트워크")) { launchPackage("com.lch.os.network"); return; }
             if (name.contains("알림 및 빠른 설정")) { launchPackage("com.lch.os.systemui"); return; }
             if (name.contains("테마와 배경화면")) { launchPackage("com.lch.os.theme"); return; }
             if (name.contains("시스템 업데이트")) { launchPackage("com.lch.os.update"); return; }
@@ -169,6 +175,11 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             Toast.makeText(this, "이 기기에서는 해당 설정을 열 수 없어요.", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void showUnavailable(String title, String message) {
+        new android.app.AlertDialog.Builder(this).setTitle(title).setMessage(message)
+            .setPositiveButton("확인", null).show();
     }
 
     private void launchPackage(String packageName) {
