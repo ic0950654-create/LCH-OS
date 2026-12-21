@@ -1,7 +1,7 @@
 package com.lch.os.systemui;
-import android.app.*;import android.content.*;import android.os.*;import android.graphics.Color;import android.graphics.Typeface;import android.graphics.drawable.GradientDrawable;import android.view.*;import android.widget.*;import java.text.SimpleDateFormat;import java.util.*;
+import android.app.*;import android.content.*;import android.os.*;import android.graphics.Color;import android.graphics.Typeface;import android.graphics.drawable.GradientDrawable;import android.view.*;import android.widget.*;import android.net.wifi.WifiManager;import android.bluetooth.BluetoothAdapter;import android.provider.Settings;import java.text.SimpleDateFormat;import java.util.*;
 public class MainActivity extends Activity{
- final int ink=0xff354254;LinearLayout shade,notifications;TextView count,timeText,dateText;boolean expanded=true;
+ final int ink=0xff354254;LinearLayout shade,notifications;TextView count,timeText,dateText,statusText;boolean expanded=true;
  BroadcastReceiver updates=new BroadcastReceiver(){public void onReceive(Context c,Intent i){refreshNotifications();}};
  public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xffdceffa);getWindow().setNavigationBarColor(0xfffae6ef);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);build();}
  GradientDrawable bg(int c,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(r);return d;}
@@ -12,7 +12,7 @@ public class MainActivity extends Activity{
  TextView title=label("LCH 시스템 UI",26,true);root.addView(title);TextView desc=label("빠른 설정과 알림",14,false);desc.setPadding(0,4,0,16);root.addView(desc);
  LinearLayout card=col();card.setPadding(16,16,16,16);card.setBackground(bg(0xf7ffffff,26));root.addView(card);
  LinearLayout top=row();timeText=label("",28,true);top.addView(timeText,new LinearLayout.LayoutParams(0,-2,1));Button access=new Button(this);access.setText("알림 권한");top.addView(access);access.setOnClickListener(v->open("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));card.addView(top);
- dateText=label("",14,false);dateText.setPadding(0,4,0,14);card.addView(dateText);
+ dateText=label("",14,false);dateText.setPadding(0,4,0,6);card.addView(dateText);statusText=label("",13,false);statusText.setPadding(0,0,0,14);card.addView(statusText);
  LinearLayout tiles=row();addTile(tiles,"Wi-Fi","android.settings.WIFI_SETTINGS");addTile(tiles,"블루투스","android.settings.BLUETOOTH_SETTINGS");addTile(tiles,"디스플레이","android.settings.DISPLAY_SETTINGS");card.addView(tiles);
  LinearLayout tiles2=row();addTile(tiles2,"소리","android.settings.SOUND_SETTINGS");addTile(tiles2,"비행기 모드","android.settings.AIRPLANE_MODE_SETTINGS");addTile(tiles2,"배터리","android.settings.BATTERY_SAVER_SETTINGS");card.addView(tiles2);
  Button notifSettings=new Button(this);notifSettings.setText("알림 접근 권한 설정 열기");card.addView(notifSettings);notifSettings.setOnClickListener(v->open("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
@@ -23,8 +23,9 @@ public class MainActivity extends Activity{
  }
  void addTile(LinearLayout parent,String name,String action){Button b=new Button(this);b.setText(name);parent.addView(b,new LinearLayout.LayoutParams(0,-2,1));b.setOnClickListener(v->open(action));}
  void open(String action){try{startActivity(new Intent(action));}catch(Exception e){Toast.makeText(this,"이 설정 화면을 열 수 없습니다.",Toast.LENGTH_SHORT).show();}}
- void updateClock(){Date d=new Date();timeText.setText(new SimpleDateFormat("a h:mm",Locale.KOREAN).format(d));dateText.setText(new SimpleDateFormat("yyyy년 M월 d일 EEEE",Locale.KOREAN).format(d));}
+ void updateClock(){Date d=new Date();timeText.setText(new SimpleDateFormat("a h:mm",Locale.KOREAN).format(d));dateText.setText(new SimpleDateFormat("yyyy년 M월 d일 EEEE",Locale.KOREAN).format(d));updateQuickStatus();}
+ void updateQuickStatus(){String wifi="확인 불가",bt="확인 불가",air="확인 불가",battery="확인 불가";try{WifiManager w=(WifiManager)getApplicationContext().getSystemService(WIFI_SERVICE);if(w!=null)wifi=w.isWifiEnabled()?"켜짐":"꺼짐";}catch(Exception ignored){}try{BluetoothAdapter a=BluetoothAdapter.getDefaultAdapter();bt=a==null?"지원 안 함":(a.isEnabled()?"켜짐":"꺼짐");}catch(Exception ignored){}try{air=Settings.Global.getInt(getContentResolver(),Settings.Global.AIRPLANE_MODE_ON,0)==1?"켜짐":"꺼짐";}catch(Exception ignored){}try{Intent b=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));if(b!=null){int level=b.getIntExtra("level",-1),scale=b.getIntExtra("scale",100);if(level>=0&&scale>0)battery=(level*100/scale)+"%";}}catch(Exception ignored){}statusText.setText("현재 상태  ·  Wi-Fi "+wifi+"  ·  블루투스 "+bt+"  ·  비행기 모드 "+air+"  ·  배터리 "+battery);}
  void refreshNotifications(){notifications.removeAllViews();String data=getSharedPreferences("systemui",0).getString("notifs","");int n=0;if(!data.isEmpty()){String[] entries=data.split("\\n");for(int i=entries.length-1;i>=0;i--){String[] p=entries[i].split("\\t",3);if(p.length<3)continue;LinearLayout c=col();c.setPadding(12,10,12,10);c.setBackground(bg(0xfffff8fb,16));c.addView(label(p[0],13,true));c.addView(label(p[1],13,false));c.addView(label(p[2],10,false));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=6;notifications.addView(c,lp);n++;}}count.setText("알림 · "+n+"개");if(n==0)notifications.addView(label("표시할 알림이 없습니다. 알림 접근 권한을 허용했는지 확인해 주세요.",13,false));}
- protected void onResume(){super.onResume();refreshNotifications();try{registerReceiver(updates,new IntentFilter("com.lch.os.systemui.NOTIFICATIONS_CHANGED"));}catch(Exception ignored){}}
+ protected void onResume(){super.onResume();updateQuickStatus();refreshNotifications();try{registerReceiver(updates,new IntentFilter("com.lch.os.systemui.NOTIFICATIONS_CHANGED"));}catch(Exception ignored){}}
  protected void onPause(){try{unregisterReceiver(updates);}catch(Exception ignored){}super.onPause();}
 }
