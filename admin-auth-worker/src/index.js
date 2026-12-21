@@ -51,7 +51,7 @@ async function handle(request, env) {
   if (request.method !== "POST") return json({ ok: false }, 405);
 
   if (!env.ADMIN_KV || !env.ADMIN_EMAIL || !env.RESEND_API_KEY ||
-      !env.MAIL_FROM || !env.CODE_SECRET || !env.SESSION_SECRET) {
+      !env.MAIL_FROM || !env.CODE_SECRET) {
     return json({ ok: false, error: "server_not_configured" }, 503);
   }
 
@@ -93,7 +93,7 @@ async function handle(request, env) {
     const challenge = await env.ADMIN_KV.get(key, "json");
     if (!challenge) return json({ ok: false, error: "invalid_or_expired" }, 401);
     challenge.attempts += 1;
-    if (challenge.attempts > 5) {
+    if (challenge.attempts >= 5) {
       await env.ADMIN_KV.delete(key);
       return json({ ok: false, error: "too_many_attempts" }, 429);
     }
