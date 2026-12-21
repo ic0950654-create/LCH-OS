@@ -1,69 +1,21 @@
 package com.lch.os.files;
-
-import android.app.Activity;
-import android.content.Intent;
-import android.net.Uri;
-import android.os.Bundle;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
-import android.view.View;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
-import android.widget.Toast;
-
+import android.app.Activity;import android.content.Intent;import android.net.Uri;import android.os.Bundle;import android.graphics.Color;import android.graphics.Typeface;import android.graphics.drawable.GradientDrawable;import android.view.Gravity;import android.view.View;import android.widget.LinearLayout;import android.widget.ScrollView;import android.widget.TextView;import android.widget.Toast;import android.database.Cursor;import android.provider.OpenableColumns;
 public class MainActivity extends Activity {
-    private final int ink = Color.rgb(53, 66, 84);
-    private TextView selected;
-    private GradientDrawable rounded(int color, int radius) {
-        GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius); return d;
-    }
-    private LinearLayout column() { LinearLayout l = new LinearLayout(this); l.setOrientation(1); return l; }
-    private TextView label(String s, int size, boolean bold) {
-        TextView t = new TextView(this); t.setText(s); t.setTextColor(ink); t.setTextSize(size);
-        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD); return t;
-    }
-    @Override public void onCreate(Bundle b) {
-        super.onCreate(b);
-        getWindow().setStatusBarColor(0xFFDCEFFA); getWindow().setNavigationBarColor(0xFFFAE6EF);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-        ScrollView scroll = new ScrollView(this);
-        LinearLayout page = column(); page.setPadding(20,18,20,24);
-        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFFDCEFFA,0xFFFAE6EF}));
-        scroll.addView(page); setContentView(scroll);
-        page.addView(label("내 파일",30,true));
-        TextView sub=label("파일을 쉽고 편하게 정리해요",14,false); sub.setPadding(2,4,2,16); page.addView(sub);
-        TextView search=label("⌕   파일 이름 검색",15,false); search.setPadding(15,14,15,14);
-        search.setBackground(rounded(0xF8FFFFFF,22)); page.addView(search);
-        TextView heading=label("저장 위치",18,true); heading.setPadding(3,20,3,8); page.addView(heading);
-        addFolder(page,"📁   내부 저장공간","기기 안의 파일");
-        addFolder(page,"▧   이미지","사진과 그림");
-        addFolder(page,"♫   오디오","음악과 녹음");
-        addFolder(page,"▤   문서","PDF와 문서 파일");
-        addFolder(page,"⬇   다운로드","내려받은 파일");
-        TextView choose=label("＋   파일 선택하기",16,true); choose.setGravity(Gravity.CENTER);
-        choose.setPadding(14,16,14,16); choose.setBackground(rounded(0xFFDCEFFA,20));
-        choose.setOnClickListener(v -> openPicker()); LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=18; page.addView(choose,p);
-        selected=label("선택한 파일이 여기에 표시됩니다.",12,false); selected.setPadding(4,14,4,0); page.addView(selected);
-        TextView foot=label("LCH 파일 미리보기 · 0.1.0",12,false); foot.setGravity(Gravity.CENTER); foot.setPadding(0,22,0,0); page.addView(foot);
-    }
-    private void addFolder(LinearLayout page,String name,String detail) {
-        LinearLayout card=column(); card.setPadding(15,13,15,13); card.setBackground(rounded(0xF8FFFFFF,18));
-        card.addView(label(name,16,true)); TextView d=label(detail,12,false); d.setPadding(2,4,2,0); card.addView(d);
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=7; page.addView(card,p);
-    }
-    private void openPicker() {
-        Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT); i.addCategory(Intent.CATEGORY_OPENABLE);
-        i.setType("*/*"); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try { startActivityForResult(i,10); } catch(Exception e) { Toast.makeText(this,"파일 선택기를 열 수 없습니다.",Toast.LENGTH_SHORT).show(); }
-    }
-    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
-        super.onActivityResult(requestCode,resultCode,data);
-        if(requestCode==10 && resultCode==RESULT_OK && data!=null && data.getData()!=null) {
-            Uri uri=data.getData(); selected.setText("선택한 파일:\n"+uri.toString());
-        }
-    }
+ private final int ink=Color.rgb(53,66,84);private TextView selected;private Uri selectedUri;
+ private GradientDrawable rounded(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(radius);return d;}
+ private LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
+ private TextView label(String s,int size,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextColor(ink);t.setTextSize(size);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return t;}
+ public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xFFDCEFFA);getWindow().setNavigationBarColor(0xFFFAE6EF);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+ ScrollView scroll=new ScrollView(this);LinearLayout page=column();page.setPadding(20,18,20,24);page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFFDCEFFA,0xFFFAE6EF}));scroll.addView(page);setContentView(scroll);
+ page.addView(label("내 파일",30,true));TextView sub=label("종류별로 파일을 선택하고 열어요.",14,false);sub.setPadding(2,4,2,16);page.addView(sub);
+ addFolder(page,"📁   모든 파일","기기에서 파일 선택","*/*");addFolder(page,"▧   이미지","사진과 그림","image/*");addFolder(page,"♫   오디오","음악과 녹음","audio/*");addFolder(page,"▤   문서","PDF 문서","application/pdf");addFolder(page,"⬇   동영상","동영상 파일","video/*");
+ selected=label("선택한 파일이 여기에 표시됩니다.",12,false);selected.setPadding(4,14,4,0);page.addView(selected);
+ TextView open=label("선택한 파일 열기",15,true);open.setGravity(Gravity.CENTER);open.setPadding(12,14,12,14);open.setBackground(rounded(0xFFDCEFFA,18));LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(-1,-2);op.topMargin=8;page.addView(open,op);open.setOnClickListener(v->openSelected());
+ TextView foot=label("LCH 파일 미리보기 · 0.1.0",12,false);foot.setGravity(Gravity.CENTER);foot.setPadding(0,22,0,0);page.addView(foot);
+ }
+ private void addFolder(LinearLayout page,String name,String detail,String mime){LinearLayout card=column();card.setPadding(15,13,15,13);card.setBackground(rounded(0xF8FFFFFF,18));card.addView(label(name,16,true));TextView d=label(detail,12,false);d.setPadding(2,4,2,0);card.addView(d);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=7;page.addView(card,p);card.setOnClickListener(v->openPicker(mime));}
+ private void openPicker(String mime){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType(mime);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);try{startActivityForResult(i,10);}catch(Exception e){Toast.makeText(this,"파일 선택기를 열 수 없습니다.",Toast.LENGTH_SHORT).show();}}
+ private String displayName(Uri uri){try(Cursor c=getContentResolver().query(uri,null,null,null,null)){if(c!=null&&c.moveToFirst()){int i=c.getColumnIndex(OpenableColumns.DISPLAY_NAME);if(i>=0)return c.getString(i);}}catch(Exception ignored){}String n=uri.getLastPathSegment();return n==null?"파일":n;}
+ private void openSelected(){if(selectedUri==null){Toast.makeText(this,"먼저 파일을 선택해 주세요.",Toast.LENGTH_SHORT).show();return;}String mime=getContentResolver().getType(selectedUri);if(mime==null)mime="*/*";Intent view=new Intent(Intent.ACTION_VIEW);view.setDataAndType(selectedUri,mime);view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);try{startActivity(view);}catch(Exception e){Toast.makeText(this,"이 파일을 열 앱이 없습니다.",Toast.LENGTH_SHORT).show();}}
+ protected void onActivityResult(int requestCode,int resultCode,Intent data){super.onActivityResult(requestCode,resultCode,data);if(requestCode==10&&resultCode==RESULT_OK&&data!=null&&data.getData()!=null){selectedUri=data.getData();selected.setText("선택한 파일: "+displayName(selectedUri));}}
 }
