@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
         root.addView(check); check.setOnClickListener(v->fetchManifest());
         TextView heading=text("업데이트 항목",20,true); heading.setPadding(0,18,0,8); root.addView(heading);
         list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); root.addView(list);
-        TextView note=text("현재는 HTTPS로 업데이트 목록을 읽고, 문제 신고는 이 기기에만 임시 저장합니다. 신고 전송·패키지 다운로드·설치 기능은 아직 연결되지 않았습니다. 시스템/부팅 이미지 업데이트는 비활성화되어 있습니다.",13,false);
+        TextView note=text("HTTPS로 업데이트 목록을 읽고, 문제 신고는 기기에 저장한 뒤 설정된 Worker 주소로 전송을 시도합니다. 패키지 다운로드·설치·롤백은 아직 지원하지 않습니다. 시스템/부팅 이미지 업데이트는 비활성화되어 있습니다.",13,false);
         note.setPadding(0,22,0,0); root.addView(note);
         render();fetchManifest();
     }
@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
         EditText description=new EditText(this);description.setHint("어떤 문제가 생겼는지 적어 주세요.");description.setMinLines(3);description.setGravity(48);box.addView(description);
         new AlertDialog.Builder(this).setTitle("문제 신고").setView(box)
             .setNegativeButton("취소",null)
-            .setPositiveButton("이 기기에 저장",(dialog,which)->{
+            .setPositiveButton("저장 및 전송",(dialog,which)->{
                 String message=description.getText().toString().trim();
                 if(message.length()<3){Toast.makeText(this,"문제를 조금 더 자세히 적어 주세요.",Toast.LENGTH_LONG).show();return;}
                 try{
