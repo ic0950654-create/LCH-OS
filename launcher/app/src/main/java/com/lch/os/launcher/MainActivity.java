@@ -122,8 +122,8 @@ public class MainActivity extends Activity {
             {"시계","com.lch.os.clock"},{"브라우저","com.lch.os.browser"},{"검색","com.lch.os.search"},{"연락처","com.lch.os.contacts"},
             {"보안","com.lch.os.security"},{"개인정보 보호","com.lch.os.privacy"},{"기기 관리","com.lch.os.devicecare"},{"업데이트","com.lch.os.update"},
             {"LCH Mail","com.lch.os.mail"},{"앱 센터","com.lch.os.appcenter"},{"백업","com.lch.os.backup"},{"녹음기","com.lch.os.recorder"},
-            {"다운로드","com.lch.os.downloads"},{"문서 뷰어","com.lch.os.documents"},{"테마","com.lch.os.theme"},{"위젯","com.lch.os.widget"},
-            {"데스크톱","com.lch.os.desktop"},{"잠금화면","com.lch.os.lockscreen"},{"시스템 UI","com.lch.os.systemui"},{"시스템 도구","com.lch.os.tools"},
+            {"다운로드","com.lch.os.downloads"},{"문서 뷰어","com.lch.os.documents"},{"테마","com.lch.os.theme"},{"위젯","com.lch.os.widgets"},
+            {"데스크톱","com.lch.os.desktop"},{"잠금화면","com.lch.os.lockscreen"},{"시스템 UI","com.lch.os.systemui"},{"시스템 도구","com.lch.os.systemtools"},
             {"네트워크","com.lch.os.network"},{"진단","com.lch.os.diagnostics"},{"AI","com.lch.os.ai"},{"APK 설치","com.lch.os.installer"}
         };
         for(String[] app:allApps){
