@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:theme="@style/LCHAppTheme"
         android:label="LCH 홈"
         android:allowBackup="false"
         android:supportsRtl="true">
