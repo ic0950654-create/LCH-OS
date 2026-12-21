@@ -48,3 +48,19 @@
 
 ## 현재 결론
 SM-T536의 공식 Android 최신 확인 버전은 Android 6.0.1이다. Android 7 이상으로의 공식 업그레이드 경로는 확인되지 않았으며, 공개 자료 조사에서도 SM-T536용으로 완성·검증된 커스텀 Android ROM은 확인하지 못했다. 따라서 다음 작업은 SM-T536 전용 소스와 vendor 구성의 확보 가능성을 조사하는 것이다. 아직 설치 가능한 업그레이드 파일은 없다.
+
+
+## 비공식 커스텀 ROM 추가 조사 (2026-12-21)
+사용자가 요청한 비공식 ROM을 대상으로 XDA, 4PDA, /e/OS 커뮤니티 및 GitHub 공개 자료를 추가 확인했다.
+
+### 확인된 자료와 판정
+- 4PDA의 Galaxy Tab 4 10.1 펌웨어 정리 페이지는 Android 7.1.2/9/10/11/13 커스텀 ROM을 소개하지만, 해당 항목은 [T530] 또는 [T531]로 명시되어 있다. SM-T536용 빌드라고 볼 수 없다: https://4pda.to/forum/index.php?showtopic=597536&st=4260
+- 같은 4PDA 페이지의 2026-01-11 게시글에서 포럼 관리자는 SM-T536은 한국 내수 Exynos 모델이며 비공식 ROM이 없다고 답했다. 이어진 답변에서도 Snapdragon 기반 글로벌 모델용 LineageOS 18.1과 SM-T536은 하드웨어가 달라 부팅 루프가 날 수 있다고 경고한다.
+- /e/OS 커뮤니티의 Tab 4 비공식 빌드 목록은 `matissewifi` (SM-T530), `matisselte` (SM-T535), `matissevewifi` (SM-T533) 빌드를 구분한다. 같은 목록에 SM-T536 / `matisse10wifikx`가 기기 식별표에 등장하더라도 다운로드 가능한 T536용 ROM을 제공하는 것은 아니다: https://community.e.foundation/t/unofficial-builds-samsung-galaxy-tab-4-for-e-os-r-millet-and-matisse/53260?page=2
+- 공개 GitHub에서 확인된 정확한 SM-T536 전용 자료는 커널 소스 저장소 `moooonje/matisse10wifikx_kernel` 및 postmarketOS 장치 패키지다. 이것들은 Android ROM ZIP이 아니며 설치용 Android OS 이미지도 아니다: https://github.com/moooonje/matisse10wifikx_kernel ; https://github.com/Roynas-Android-Playground/pmaports-matisse10wifikx
+- 검색 결과 중 SM-T536용 CF-Auto-Root는 Android 6.0.1 기기 루팅 자료이지 Android 버전을 올리는 커스텀 ROM이 아니다.
+
+### 결론 업데이트
+이번 추가 조사에서도 SM-T536 (`matisse10wifikx`) 전용 Android 7 이상 비공식 ROM ZIP 또는 검증된 설치 빌드는 찾지 못했다. 검색에서 보이는 LineageOS 14.1/16/17.1/18.1/20 및 crDroid 자료는 T530/T531 등 다른 모델용이므로 SM-T536에 설치하면 안 된다.
+
+따라서 현시점의 정직한 답은 **비공식 ROM도 공개적으로 확인 가능한 SM-T536 전용 설치본은 찾지 못했다**는 것이다. 다음 단계는 정확한 SM-T536 커널 소스와 stock firmware를 이용해 전용 device/vendor 구성이 존재하는지 더 깊게 조사하거나, 없으면 직접 포팅을 준비하는 것이다.
