@@ -1,32 +1,46 @@
-# LCH OS 관리자 이메일 인증 서버 배포
+# LCH OS 관리자 이메일 인증 및 문제 신고 서버
 
-이 서버는 Firebase를 사용하지 않으며 Cloudflare Workers + Workers KV + Resend 이메일 API를 사용하도록 작성되었습니다. Android 6.0.1에서 호출 가능한 HTTPS JSON API입니다.
+이 서버는 Cloudflare Workers + Workers KV + Resend 이메일 API를 사용하는 HTTPS JSON API 예제입니다. Android 6.0.1(API 23)에서도 호출할 수 있도록 일반 HTTPS 요청을 사용합니다.
 
-## 주의
-- 이 저장소에는 실제 이메일 주소, API 키, 비밀키를 넣지 마세요.
-- 서버는 아직 배포되지 않았습니다. 배포 전까지 앱 인증은 동작하지 않습니다.
-- Resend 발송 주소는 Resend에서 소유권 확인(도메인 검증)을 마친 발신 도메인이어야 합니다. 일반 Gmail 주소를 발신 주소로 임의 사용하면 안 됩니다.
-- 관리자 수신 주소는 Cloudflare Worker의 ADMIN_EMAIL 비밀 설정에만 등록합니다.
-- 앱에 서버 비밀키를 넣지 않습니다.
+## 중요 안내
+- 서버는 아직 배포되지 않았으며 실제 이메일 발송이나 신고 수신은 동작하지 않습니다.
+- 저장소에 실제 이메일 주소, API 키, 비밀키를 올리지 마세요.
+- Resend 발신 주소는 소유권 확인을 마친 도메인이어야 합니다.
+- 관리자 이메일은 Worker의 ADMIN_EMAIL 설정에만 둡니다.
+- 앱 안에 서버 비밀키를 넣지 않습니다.
+- 초등학생 사용자는 외부 계정 생성·도메인 설정·결제 여부 확인을 보호자와 함께 진행하세요.
 
 ## 배포 준비
-1. Cloudflare 계정에서 Workers KV namespace를 만들고 ID를 복사합니다.
-2. 이 폴더의 wrangler.toml에서 REPLACE_WITH_YOUR_KV_NAMESPACE_ID를 실제 ID로 바꿉니다.
-3. Resend 계정에서 발신 도메인을 검증하고 API 키를 만듭니다.
-4. Worker secret/환경 변수로 아래 값을 설정합니다.
-   - ADMIN_EMAIL: 관리자 전용 수신 이메일 주소 1개
+1. Cloudflare에서 Workers KV namespace를 만들고 ID를 확인합니다.
+2. wrangler.toml의 REPLACE_WITH_YOUR_KV_NAMESPACE_ID를 실제 KV namespace ID로 바꿉니다.
+3. Resend에서 발신 도메인을 검증하고 API 키를 만듭니다.
+4. Worker 설정에 아래 값을 등록합니다.
+   - ADMIN_EMAIL: 관리자 전용 수신 이메일 주소
    - RESEND_API_KEY: Resend API 키
-   - MAIL_FROM: 검증된 발신 주소 (예: LCH OS <security@검증된도메인>)
+   - MAIL_FROM: 검증된 발신 주소
    - CODE_SECRET: 충분히 긴 무작위 비밀 문자열
-   - SESSION_SECRET: 충분히 긴 무작위 비밀 문자열
-5. Cloudflare Workers에 배포하고 HTTPS 주소를 확인합니다.
+5. Cloudflare Worker를 배포하고 HTTPS 주소를 확인합니다.
+6. 실제 배포 전에는 CORS 허용 출처를 앱/관리자 웹의 정확한 도메인으로 제한하고, WAF 및 요청 제한을 설정합니다.
 
-## API
-- POST /v1/admin/request-code: { "install_id": "12자 이상 설치 식별자" }
-- POST /v1/admin/verify-code: { "install_id": "...", "code": "6자리" }
-- POST /v1/admin/session: Authorization: Bearer <session_token>
+## 관리자 인증 API
+- POST /v1/admin/request-code — JSON: { "install_id": "12자 이상 설치 식별자" }
+- POST /v1/admin/verify-code — JSON: { "install_id": "...", "code": "6자리" }
+- POST /v1/admin/session — Authorization: Bearer <session_token>
 
-코드는 5분, 세션은 15분 유효합니다. 코드 발급은 IP 기준 시간당 최대 5회, 코드 검증은 발급 건당 최대 5회입니다. 운영 배포 전에는 Cloudflare WAF/Rate Limiting, 관리자 이메일 복구 절차, KV 기반의 전역/설치별 요청 제한을 추가 검토하세요.
+인증 코드는 5분, 관리자 세션은 15분 유효합니다. 코드 발급은 IP 기준 시간당 최대 5회, 코드 검증은 발급 건당 최대 5회입니다.
 
-## 앱 연동 상태
-이 저장소의 설정 앱은 아직 이 API에 연결되지 않았습니다. Worker URL이 실제 배포된 뒤 Android 앱에 API 주소, 설치 식별자 생성/저장, 요청/검증 화면, HTTPS 통신, 세션 만료 처리를 구현해야 합니다. 이 명세를 실제 배포 완료로 간주하지 마세요.
+## 문제 신고 API
+- POST /v1/issues — JSON: { "install_id": "12자 이상 설치 식별자", "category": "시스템|앱|디자인|보안|성능|네트워크|호환성", "description": "문제 설명" }
+- 성공 응답: { "ok": true, "id": "신고 ID", "status": "received" }
+- 신고 내용은 KV에 최대 90일 보관하며 IP 기준 시간당 최대 10건을 받습니다.
+- GET /v1/admin/issues — Authorization: Bearer <session_token> 필요. 인증된 관리자만 신고 목록을 볼 수 있습니다. 한 번에 최대 100건을 반환합니다.
+
+신고에는 비밀번호, 인증 코드, API 키, 개인 주소 등 민감한 정보를 적지 않도록 앱에서 안내해야 합니다.
+
+## 현재 연동 상태와 제한
+- Worker 코드에 관리자 인증 및 신고 접수/조회 API가 작성되어 있습니다.
+- Worker는 아직 배포·실서비스 테스트되지 않았습니다.
+- 업데이트 센터의 문제 신고 버튼은 현재 기기 내부에만 저장합니다. 위 신고 API로 전송하도록 앱 연동은 아직 되지 않았습니다.
+- 관리자 패널 UI도 실제 API 인증/신고 목록 화면과 아직 연결되지 않았습니다.
+- 업데이트 목록은 GitHub의 JSON manifest를 읽을 뿐, 패키지 다운로드·전자서명 검증·설치·롤백은 구현되지 않았습니다.
+- Worker의 CORS는 개발용 와일드카드입니다. 공개 배포 전에 반드시 허용 출처를 제한하세요.
