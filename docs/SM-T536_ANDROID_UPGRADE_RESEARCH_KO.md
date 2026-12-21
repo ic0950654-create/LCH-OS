@@ -64,3 +64,35 @@ SM-T536의 공식 Android 최신 확인 버전은 Android 6.0.1이다. Android 7
 이번 추가 조사에서도 SM-T536 (`matisse10wifikx`) 전용 Android 7 이상 비공식 ROM ZIP 또는 검증된 설치 빌드는 찾지 못했다. 검색에서 보이는 LineageOS 14.1/16/17.1/18.1/20 및 crDroid 자료는 T530/T531 등 다른 모델용이므로 SM-T536에 설치하면 안 된다.
 
 따라서 현시점의 정직한 답은 **비공식 ROM도 공개적으로 확인 가능한 SM-T536 전용 설치본은 찾지 못했다**는 것이다. 다음 단계는 정확한 SM-T536 커널 소스와 stock firmware를 이용해 전용 device/vendor 구성이 존재하는지 더 깊게 조사하거나, 없으면 직접 포팅을 준비하는 것이다.
+
+
+## 사용자가 선택한 첫 목표: Android 7.1.2 (Nougat)
+2026-12-21 대화에서 사용자는 비공식 방식으로 우선 Android 7부터 올리기를 요청했다. 따라서 첫 포팅 목표를 Android 7.1.2 / LineageOS 14.1 계열로 설정한다. Android 7.0보다 7.1.2가 Nougat 계열의 최종 유지 버전이므로 목표 버전으로 삼되, SM-T536용 검증된 빌드가 있다는 뜻은 아니다.
+
+### 새로 발견한 정확 모델 자료
+GitHub에서 `ancalina` 계정의 다음 공개 저장소를 발견했다.
+- 기기 트리: https://github.com/ancalina/android_device_samsung_matisse10wifikx
+- 소스/패치 manifest: https://github.com/ancalina/android_manifest_matisse10wifikx
+- TWRP 사용자화 자료: https://github.com/ancalina/twrp_device_samsung_matisse10wifikx
+
+기기 트리 README는 SM-T536 (`matisse10wifikx`) 전용이라고 주장하지만, README 및 제품 makefile은 LineageOS 22.1 (Android 15)을 대상으로 한다. 따라서 Android 7.1.2 소스가 아니며, Nougat 빌드에 바로 쓸 수 없다. manifest README에는 Google Drive ROM 폴더 링크가 있으나, 해당 파일의 출처/해시/실기기 검증을 독립 확인하지 않았으므로 설치본으로 승인하지 않는다.
+
+### 해당 소스에서 확인한 보안/호환성 주의점
+- 제품 makefile에 `WITH_ADB_INSECURE := true`가 설정되어 있어, 인증 없는 ADB를 허용하는 개발용 설정이다. 사용자용 설치 이미지로 그대로 사용하면 안 된다.
+- device tree의 proprietary 파일 추출 스크립트는 `DEVICE=gtaxlwifi` 및 vendor 경로를 사용한다. 이는 T536 전용이라고 주장하는 이름과 맞지 않으므로, 추출 경로 및 실제 blob 호환성을 검증해야 한다.
+- manifest의 kernel source는 LineageOS 19.1 계열 브랜치로 고정되어 있고, ROM 기반은 LineageOS 22.1이라고 적혀 있다. 이 조합의 커널/API/HAL 호환성 및 실제 빌드 상태를 추가 검증해야 한다.
+- 저장소가 존재한다는 사실, README의 주장, Google Drive 링크만으로 실기기 부팅/하드웨어 정상 작동을 증명하지 못한다.
+
+### Android 7.1.2 포팅 순서
+1. Android 7.1.2 / LineageOS 14.1 기반을 준비한다.
+2. SM-T536 정품 AVG5/APF4 펌웨어에서 추출한 vendor blobs와 공개 kernel source의 출처/라이선스를 확인한다.
+3. T536 전용 device tree를 Nougat build system에 맞게 작성/이식한다. Android 15용 device tree를 그대로 복사하지 않는다.
+4. display/touch, audio, Wi-Fi, Bluetooth, camera, sensors, power HAL, SELinux 및 fstab을 맞춘다.
+5. 호스트에서 전체 빌드와 정적 검사부터 진행한다.
+6. 부트로더/서명/파티션/복구 조건과 원본 펌웨어 복원 가능성을 별도로 확인한다.
+7. 실기기 시험은 모든 안전 조건 확인 후 보호자와 함께 검토한다.
+
+### 현재 상태
+- Android 7.1.2 포팅은 목표로 확정되었으나, 빌드 트리/설치 이미지가 아직 없다.
+- 발견된 Android 15 소스 저장소는 추가 검증이 필요한 참고 자료일 뿐이며, 현재는 ROM 설치에 사용하지 않는다.
+- 어떤 boot/recovery/system 이미지도 태블릿에 플래시하지 않는다.
