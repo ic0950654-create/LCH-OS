@@ -94,3 +94,5 @@ GitHub Actions에서 각 앱의 APK 빌드와 아티팩트 업로드를 확인�
 
 - LCH 데스크톱: desktop-preview/ — 파일·메모·설정 카드와 하단 Dock 버튼을 설치된 미리보기 앱 실행에 연결. 실제 데스크톱 모드/자유 창 시스템은 아님.
 - LCH 잠금화면: lockscreen-preview/ — 실시간 시계/날짜와 배터리 수신기 생명주기 보강, 실제 알림이 아닌 안내 문구 표시. Android 시스템 잠금화면을 대체하지 않음.
+
+- LCH 설정: settings-preview/ — '알림 및 빠른 설정' 설정 항목 및 설정 검색 결과에서 LCH System UI 미리보기 실행 연결.
