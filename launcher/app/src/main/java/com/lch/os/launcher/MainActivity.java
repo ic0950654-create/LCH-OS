@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
         sp.topMargin = 32;
         root.addView(search, sp);
-        search.setOnClickListener(v -> Toast.makeText(this, "검색 기능은 다음 버전에서 준비할게요.", Toast.LENGTH_SHORT).show());
+        search.setOnClickListener(v -> launchApp("검색", "com.lch.os.search"));
 
         TextView label = text("자주 사용하는 앱", 16, ink, true);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
@@ -141,6 +141,8 @@ public class MainActivity extends Activity {
         dock.setPadding(12, 15, 12, 15);
         dock.setBackground(shape(Color.argb(205,255,255,255), 28));
         root.addView(dock);
+        dock.setContentDescription("앱 센터 열기");
+        dock.setOnClickListener(v -> launchApp("앱 센터", "com.lch.os.appcenter"));
         TextView note = text("LCH 홈 미리보기 · 0.1.0", 11, Color.DKGRAY, false);
         note.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2);
