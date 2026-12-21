@@ -30,6 +30,8 @@ LCH OS는 Samsung Galaxy Tab 4 Advanced (SM-T536)에서 시작하는 새 운영�
 - 자녀 보호 기능은 기본 설치하지 않습니다.
 
 ## 문서
+- [전체 진행 현황 및 남은 작업](docs/PROJECT_STATUS_KO.md)
+- [LCH OS 0.1 통합 미리보기 안내](docs/LCH_OS_0.1_INTEGRATION.md)
 - [기기 정보](docs/DEVICE.md)
 - [기능 요구사항](docs/FEATURES.md)
 - [사용자 공간 구조 계획](docs/USERSPACE_ARCHITECTURE.md)
