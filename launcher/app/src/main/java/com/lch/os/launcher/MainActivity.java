@@ -64,6 +64,14 @@ public class MainActivity extends Activity {
         TextView brand = text("LCH OS", 18, ink, true);
         root.addView(brand);
 
+        TextView statusShortcut = text("☰   알림 센터 · 빠른 설정", 14, ink, true);
+        statusShortcut.setPadding(16, 12, 16, 12);
+        statusShortcut.setBackground(shape(Color.argb(205,255,255,255), 22));
+        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, -2);
+        statusParams.topMargin = 14;
+        root.addView(statusShortcut, statusParams);
+        statusShortcut.setOnClickListener(v -> launchApp("시스템 UI", "com.lch.os.systemui"));
+
         TextView date = text(new SimpleDateFormat("yyyy년 M월 d일  EEEE", Locale.KOREAN).format(new Date()), 15, ink, false);
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(-1, -2);
         dp.topMargin = 48;
