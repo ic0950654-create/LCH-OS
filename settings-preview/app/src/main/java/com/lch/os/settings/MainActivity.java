@@ -159,9 +159,42 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "인증 서버 연결 전이라 관리자 패널을 열 수 없어요.", Toast.LENGTH_LONG).show();
         });
 
+        Button preview = new Button(this);
+        preview.setText("관리자 패널 화면 미리보기");
+        page.addView(preview, new LinearLayout.LayoutParams(-1, -2));
+        preview.setOnClickListener(v -> showAdminPreview());
+
         TextView back = text("‹  설정으로 돌아가기", 16, true);
         back.setPadding(14, 18, 14, 18);
         back.setOnClickListener(v -> showSettings());
+        page.addView(back);
+    }
+
+    private void showAdminPreview() {
+        preparePage("LCH 관리자 패널", "문제 신고 관리 · 화면 미리보기");
+        addInfoCard("미리보기 안내", "아래 신고는 화면 확인용 예시입니다. 실제 사용자 신고나 서버 자료가 아닙니다. 이메일 인증과 서버 연결은 아직 완료되지 않았습니다.");
+        String[][] samples = {
+            {"보안", "잠금 화면에서 알림 표시 설정이 저장되지 않아요.", "신규 · 예시"},
+            {"앱", "갤러리에서 사진 정렬이 바뀌지 않아요.", "확인 중 · 예시"},
+            {"호환성", "일부 화면의 글자가 작게 보여요.", "신규 · 예시"},
+            {"성능", "홈 화면을 열 때 잠깐 느려져요.", "해결 예정 · 예시"}
+        };
+        for (String[] sample : samples) {
+            LinearLayout card = vertical();
+            card.setPadding(16, 14, 16, 14);
+            card.setBackground(rounded(0xF8FFFFFF, 20));
+            card.addView(text(sample[0] + " · " + sample[2], 16, true));
+            TextView detail = text(sample[1], 14, false);
+            detail.setPadding(0, 8, 0, 0);
+            card.addView(detail);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+            p.topMargin = 10;
+            page.addView(card, p);
+        }
+        addInfoCard("관리 기능", "실제 신고 조회, 상태 변경, 답변 및 수정 업데이트 연결은 관리자 인증 서버 배포 후 연결할 예정입니다.");
+        TextView back = text("‹  인증 화면으로 돌아가기", 16, true);
+        back.setPadding(14, 18, 14, 18);
+        back.setOnClickListener(v -> showEmailAuth());
         page.addView(back);
     }
 
