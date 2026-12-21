@@ -1,6 +1,7 @@
 package com.lch.os.launcher;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -42,13 +43,21 @@ public class MainActivity extends Activity {
         return v;
     }
 
+    private void launchApp(String label,String packageName){
+        try{
+            Intent intent=getPackageManager().getLaunchIntentForPackage(packageName);
+            if(intent==null){Toast.makeText(this,label+" 미리보기 앱을 먼저 설치해 주세요.",Toast.LENGTH_LONG).show();return;}
+            startActivity(intent);
+        }catch(Exception e){Toast.makeText(this,label+" 앱을 열 수 없어요.",Toast.LENGTH_SHORT).show();}
+    }
+
     private void showHome() {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(24, 28, 24, 20);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{Color.rgb(195, 232, 250), Color.rgb(250, 222, 237), Color.rgb(255, 248, 251)}));
-        setContentView(root);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);\n        scroll.addView(root);\n        setContentView(scroll);
 
         TextView brand = text("LCH OS", 18, ink, true);
         root.addView(brand);
@@ -101,7 +110,26 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-2, -2);
             np.topMargin = 7;
             tile.addView(name, np);
-            tile.setOnClickListener(v -> Toast.makeText(this, app[1] + " 앱은 아직 준비 중이에요.", Toast.LENGTH_SHORT).show());
+            tile.setOnClickListener(v -> launchApp(app[1], app[2]));
+        }
+
+        TextView allTitle=text("전체 LCH 앱",17,ink,true);
+        LinearLayout.LayoutParams allTitleParams=new LinearLayout.LayoutParams(-1,-2);allTitleParams.topMargin=24;root.addView(allTitle,allTitleParams);
+        String[][] allApps={
+            {"파일","com.lch.os.files"},{"갤러리","com.lch.os.gallery"},{"음악","com.lch.os.music"},{"동영상","com.lch.os.video"},
+            {"설정","com.lch.os.settings"},{"메모","com.lch.os.memo"},{"계산기","com.lch.os.calculator"},{"달력","com.lch.os.calendar"},
+            {"시계","com.lch.os.clock"},{"브라우저","com.lch.os.browser"},{"검색","com.lch.os.search"},{"연락처","com.lch.os.contacts"},
+            {"보안","com.lch.os.security"},{"개인정보 보호","com.lch.os.privacy"},{"기기 관리","com.lch.os.devicecare"},{"업데이트","com.lch.os.update"},
+            {"LCH Mail","com.lch.os.mail"},{"앱 센터","com.lch.os.appcenter"},{"백업","com.lch.os.backup"},{"녹음기","com.lch.os.recorder"},
+            {"다운로드","com.lch.os.downloads"},{"문서 뷰어","com.lch.os.documents"},{"테마","com.lch.os.theme"},{"위젯","com.lch.os.widget"},
+            {"데스크톱","com.lch.os.desktop"},{"잠금화면","com.lch.os.lockscreen"},{"시스템 UI","com.lch.os.systemui"},{"시스템 도구","com.lch.os.tools"},
+            {"네트워크","com.lch.os.network"},{"진단","com.lch.os.diagnostics"},{"AI","com.lch.os.ai"},{"APK 설치","com.lch.os.installer"}
+        };
+        for(String[] app:allApps){
+            TextView item=text("▢   "+app[0]+"                                      ›",15,ink,false);
+            item.setPadding(16,13,16,13);item.setBackground(shape(Color.argb(190,255,255,255),18));
+            LinearLayout.LayoutParams itemParams=new LinearLayout.LayoutParams(-1,-2);itemParams.topMargin=7;root.addView(item,itemParams);
+            item.setOnClickListener(v->launchApp(app[0],app[1]));
         }
 
         View spacer = new View(this);
