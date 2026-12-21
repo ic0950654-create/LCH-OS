@@ -73,6 +73,7 @@ public class MainActivity extends Activity {
         search.setPadding(16, 14, 16, 14);
         search.setBackground(rounded(0xF8FFFFFF, 22));
         page.addView(search);
+        search.setOnClickListener(v -> showSettingsSearch());
 
         addSection(page, "연결", new String[]{"◉   Wi-Fi", "ᛒ   Bluetooth", "✈   비행기 모드"});
         addSection(page, "기기", new String[]{"☼   디스플레이", "♫   소리와 진동", "▣   저장공간", "▰   배터리"});
@@ -82,6 +83,31 @@ public class MainActivity extends Activity {
         foot.setGravity(Gravity.CENTER);
         foot.setPadding(0, 18, 0, 0);
         page.addView(foot);
+    }
+
+
+    private void showSettingsSearch() {
+        final EditText query = new EditText(this);
+        query.setSingleLine(true);
+        query.setHint("예: Wi-Fi, 테마, 배터리");
+        new android.app.AlertDialog.Builder(this)
+            .setTitle("설정 검색")
+            .setMessage("찾을 설정 이름을 입력하세요.")
+            .setView(query)
+            .setNegativeButton("취소", null)
+            .setPositiveButton("검색", (dialog, which) -> {
+                String q = query.getText().toString().trim().toLowerCase(java.util.Locale.KOREA);
+                String[] options = {"Wi-Fi","Bluetooth","비행기 모드","디스플레이","소리와 진동","저장공간","배터리","테마와 배경화면","글꼴과 화면 크기","날짜와 시간","언어 및 입력","접근성","개인정보 보호","앱과 권한","위치","보안 설정","계정 및 동기화","시스템 업데이트","태블릿 정보"};
+                java.util.ArrayList<String> matches = new java.util.ArrayList<>();
+                for (String option : options) if (q.isEmpty() || option.toLowerCase(java.util.Locale.KOREA).contains(q)) matches.add(option);
+                if (matches.isEmpty()) {
+                    Toast.makeText(this, "일치하는 설정이 없어요.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String[] result = matches.toArray(new String[0]);
+                new android.app.AlertDialog.Builder(this).setTitle("검색 결과")
+                    .setItems(result, (d, index) -> openSetting(result[index])).setNegativeButton("닫기", null).show();
+            }).show();
     }
 
     private void addSection(LinearLayout target, String heading, String[] rows) {
