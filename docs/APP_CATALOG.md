@@ -7,15 +7,15 @@
 - 시스템 UI: systemui-preview/ — 빠른 설정·샘플 알림 미리보기
 - 설정: settings-preview/ — 설정 분류 화면
 - 확장 설정: system-tools-preview/ — 연결, 디스플레이, 소리, 접근성, 개인정보, 앱, 저장공간, 날짜/시간, 언어/입력, 기기 정보의 Android 설정 진입점
-- 파일 관리자: filemanager-preview/
+- 파일 관리자: filemanager-preview/ — 파일 유형별 선택, 외부 앱으로 열기
 - 갤러리: gallery-preview/
 - 음악: music-preview/
 - 동영상: video-player-preview/
 - 메모: memo-preview/ — 자동 저장, TXT 가져오기/내보내기
 - 계산기: calculator-preview/
 - 시계: clock-preview/
-- 달력: calendar-preview/
-- 녹음기: recorder-preview/
+- 달력: calendar-preview/ — 월 이동, 날짜 선택, 날짜별 일정 메모 저장/삭제
+- 녹음기: recorder-preview/ — 마이크 권한, AAC 녹음, 파일 목록·재생·삭제
 - 브라우저: browser-preview/ — 즐겨찾기·최근 방문 기록, 검색어 검색, JavaScript/로컬 파일 접근 제한
 - 앱 센터: appcenter-preview/ — 설치된 LCH 앱 자동 검색 및 실행
 - AI 도우미: ai-preview/ — 오프라인 앱 실행/설정 명령; 생성형 AI 연결은 미구현
