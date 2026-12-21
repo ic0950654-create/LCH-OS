@@ -13,7 +13,7 @@ on:
 
 concurrency:
   group: lch-os-preview-pack-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 4
       matrix:
         app:
           - launcher
@@ -65,6 +65,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
       - name: Install Android SDK
         run: |
           set -eux
@@ -74,13 +75,16 @@ jobs:
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Build preview APK
         working-directory: ${{ matrix.app }}
-        run: gradle assembleDebug
+        run: gradle --no-daemon assembleDebug
+      - name: Verify APK output
+        run: test -s "${{ matrix.app }}/app/build/outputs/apk/debug/app-debug.apk"
       - name: Upload app APK
         uses: actions/upload-artifact@v4
         with:
           name: lch-app-${{ matrix.app }}
           path: ${{ matrix.app }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
 
   package:
     needs: build-apps
@@ -93,7 +97,7 @@ jobs:
           pattern: lch-app-*
           path: preview-apks
           merge-multiple: false
-      - name: Create integrated preview archive
+      - name: Create and verify integrated preview archive
         run: |
           set -eux
           mkdir -p LCH-OS-0.1-preview-pack
@@ -101,27 +105,32 @@ jobs:
             app="$(basename "$(dirname "$file")")"
             cp "$file" "LCH-OS-0.1-preview-pack/${app}.apk"
           done
+          APK_COUNT="$(find LCH-OS-0.1-preview-pack -maxdepth 1 -type f -name '*.apk' | wc -l)"
+          test "$APK_COUNT" -eq 33
           cat > LCH-OS-0.1-preview-pack/INSTALL-KO.txt <<'EOF'
           LCH OS 0.1 통합 미리보기 패키지
 
           이 파일은 펌웨어/ROM이 아니라 개별 Android 앱 미리보기 APK 모음입니다.
-          1. ZIP 압축을 풀고 필요한 APK를 하나씩 설치하세요.
-          2. Android가 표시하는 설치 권한과 경고를 확인하세요.
-          3. 먼저 LCH launcher APK를 설치하고 실행하세요.
-          4. 홈 화면의 앱 메뉴는 해당 앱 APK가 설치되어 있어야 실행됩니다.
-          5. 앱 미리보기는 일부 기능이 화면 데모이거나 서버 연결 설정이 필요합니다.
+          1. ZIP 압축을 풉니다.
+          2. 먼저 lch-app-launcher.apk를 설치하고 실행합니다.
+          3. 홈 화면에서 사용할 앱의 APK도 각각 설치해야 합니다.
+          4. Android의 설치 경고와 권한 요청을 확인하고, 보호자와 함께 설치를 결정하세요.
+          5. 일부 기능은 데모이며 외부 서버 설정이 없어 작동하지 않을 수 있습니다.
 
-          관리자 이메일 인증과 신고 서버는 Cloudflare Worker를 별도로 배포한 뒤
-          각 앱에서 HTTPS Worker 주소를 설정해야 실제 연결됩니다.
-          이 저장소의 Worker는 아직 실서비스 배포·검증되지 않았습니다.
+          관리자 이메일 인증, 실제 메일 송수신, 신고 서버는 추후 설정 항목입니다.
+          이번 패키지에는 서버 비밀키나 계정 정보가 포함되지 않습니다.
 
-          이 패키지를 SM-T536에 설치해도 Android 펌웨어가 교체되지는 않습니다.
+          SM-T536용 완성 ROM이 아닙니다. Android 펌웨어를 교체하지 않습니다.
           부팅 이미지/ROM 플래시는 포함하지 않으며 실행하지 마세요.
+          실제 SM-T536 설치·호환성 검증은 별도로 필요합니다.
           EOF
           (cd LCH-OS-0.1-preview-pack && sha256sum *.apk > SHA256SUMS.txt)
           zip -r LCH-OS-0.1-preview-pack.zip LCH-OS-0.1-preview-pack
+          unzip -t LCH-OS-0.1-preview-pack.zip
+          test -s LCH-OS-0.1-preview-pack.zip
       - uses: actions/upload-artifact@v4
         with:
           name: LCH-OS-0.1-integrated-preview-pack
           path: LCH-OS-0.1-preview-pack.zip
           if-no-files-found: error
+          retention-days: 14
