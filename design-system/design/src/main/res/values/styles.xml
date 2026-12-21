@@ -1,1 +1,5 @@
-<resources><style name="LCH.Widget.Button" parent="@android:style/Widget.Material.Button"><item name="android:textColor">@color/lch_ink</item><item name="android:minHeight">@dimen/lch_touch_target</item><item name="android:padding">@dimen/lch_space_m</item></style><style name="LCH.Text.Title"><item name="android:textColor">@color/lch_ink</item><item name="android:textSize">26sp</item><item name="android:textStyle">bold</item></style><style name="LCH.Text.Body"><item name="android:textColor">@color/lch_muted</item><item name="android:textSize">16sp</item></style></resources>
+<resources>
+<style name="LCHButton" parent="@android:style/Widget.Material.Button"><item name="android:textColor">@color/lch_ink</item><item name="android:minHeight">@dimen/lch_touch_target</item><item name="android:padding">@dimen/lch_space_m</item></style>
+<style name="LCHTextTitle"><item name="android:textColor">@color/lch_ink</item><item name="android:textSize">26sp</item><item name="android:textStyle">bold</item></style>
+<style name="LCHTextBody"><item name="android:textColor">@color/lch_muted</item><item name="android:textSize">16sp</item></style>
+</resources>
