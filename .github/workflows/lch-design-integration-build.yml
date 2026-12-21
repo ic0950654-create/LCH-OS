@@ -1,0 +1,49 @@
+name: LCH shared design integration builds
+on:
+  push:
+    paths:
+      - "filemanager-preview/**"
+      - "gallery-preview/**"
+      - "music-preview/**"
+      - "video-player-preview/**"
+      - "memo-preview/**"
+      - "calculator-preview/**"
+      - "clock-preview/**"
+      - "calendar-preview/**"
+      - "browser-preview/**"
+      - "contacts-preview/**"
+      - "download-manager-preview/**"
+      - "document-viewer-preview/**"
+      - "design-system/**"
+      - ".github/workflows/lch-design-integration-build.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [filemanager-preview, gallery-preview, music-preview, video-player-preview, memo-preview, calculator-preview, clock-preview, calendar-preview, browser-preview, contacts-preview, download-manager-preview, document-viewer-preview]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android SDK
+        run: |
+          set -eux
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"; fi
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Build integrated APK
+        working-directory: ${{ matrix.app }}
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lch-${{ matrix.app }}-integrated-preview
+          path: ${{ matrix.app }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
