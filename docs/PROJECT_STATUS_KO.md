@@ -1,0 +1,44 @@
+# LCH OS 진행 현황 및 남은 작업
+
+마지막 정리: 2026-12-21
+
+## 현재 범위
+현재 저장소의 결과물은 Android 6.0.1(API 23) 호환을 목표로 하는 개별 앱 미리보기 프로젝트다. 아직 SM-T536에 설치할 수 있는 완성 ROM, 시스템 이미지 또는 단일 설치 프로그램은 없다.
+
+## 미리보기 앱 카탈로그
+다음 앱은 저장소에 별도 프로젝트로 존재한다. 앱 폴더가 있다는 사실과 최신 소스의 빌드 성공은 구분하며, 각 앱의 실제 기기 동작은 별도 확인이 필요하다.
+
+- 기본 화면: launcher, lockscreen-preview, systemui-preview, desktop-preview
+- 개인화: theme-preview, widget-preview
+- 시스템/설정: settings-preview, system-tools-preview, devicecare-preview, network-preview
+- 파일/미디어: filemanager-preview, gallery-preview, music-preview, video-player-preview, document-viewer-preview, download-manager-preview
+- 생산성: memo-preview, calculator-preview, calendar-preview, clock-preview, recorder-preview, contacts-preview
+- 인터넷/검색: browser-preview, search-preview, lch-mail-preview
+- 관리/보안: appcenter-preview, apk-installer-preview, backup-preview, security-preview, privacy-preview, diagnostics-preview, update-preview
+- 기타: ai-preview
+
+## 최근 UI 변경
+- 잠금화면 미리보기: 실시간 시계/날짜, 샘플 알림, 배터리 잔량 표시 시도, 날씨·일정 카드, 알림 센터 및 홈 앱 연결.
+- 홈 미리보기: 위젯 편집 센터로 가는 바로가기.
+- 위젯 센터: 크기 프리셋(작게/보통/크게), 위젯 표시 상태 전환, 기본 배치 초기화. 설정은 위젯 센터 앱의 SharedPreferences에 저장되며, 현재 실제 홈 런처의 위젯 위치/크기를 바꾸지는 않는다.
+- 각 변경은 GitHub Actions에서 빌드 검증이 필요하며, queued/in_progress 상태는 성공으로 간주하지 않는다.
+
+## 아직 남은 개발
+1. 앱별 최신 빌드 결과 확인 및 실패 수정.
+2. 공통 디자인 시스템을 나머지 앱에도 일관되게 적용하고 화면 크기/가로세로 방향 점검.
+3. 런처의 앱 패키지 연결을 각 앱의 실제 applicationId와 대조해 잘못된 링크 수정.
+4. Android 6.0.1 권한·파일 공유·기본 앱 연결·백그라운드 제한 테스트.
+5. SystemUI는 AOSP 기반 시스템 구성요소로 별도 포팅해야 한다. 현재 SystemUI APK 미리보기는 실제 상태바/알림 패널을 대체하지 않는다.
+6. 업데이트 서버는 manifest 조회 단계다. 안전한 업데이트에는 서명 검증, 대상 기기/빌드 확인, 무결성 확인, 복구/롤백 절차가 더 필요하다.
+7. 백업·복원은 실제 사용자 데이터에 적용하기 전에 내보내기/가져오기와 손상 테스트가 필요하다.
+8. 날씨, 이메일, AI, 신고 서버 등 외부 서비스는 실제 서버/계정 설정과 테스트가 필요하다. 사용자가 이메일 설정은 나중에 하기로 했으므로 지금은 서버·도메인·결제 설정을 진행하지 않는다.
+9. SM-T536용 ROM 작업은 정확한 소스/벤더 파일/파티션/서명/복구 경로 확인 후 별도 단계에서 진행한다.
+
+## 안전한 완료 기준
+- 소스 작성: 코드가 저장소에 있음.
+- 빌드 성공: 해당 GitHub Actions run이 completed/success.
+- 미리보기 검증: 앱 실행 및 주요 동작 확인.
+- 실기기 검증: SM-T536에서 Android 6.0.1로 실제 확인.
+- ROM 통합: 시스템 파티션/부팅/복구까지 검증된 별도 단계.
+
+위 상태를 서로 혼동하지 않는다. FRP LOCK ON 및 SECURE DOWNLOAD ENABLED가 확인된 상태이므로 잠금 우회, 임의 플래시, 검증되지 않은 boot.img/ROM 설치는 하지 않는다.
