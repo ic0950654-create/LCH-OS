@@ -1,14 +1,20 @@
 package com.lch.os.memo;
-import android.app.*;import android.os.*;import android.graphics.*;import android.graphics.drawable.*;import android.view.*;import android.widget.*;
+import android.app.*;import android.os.*;import android.content.*;import android.net.Uri;import android.graphics.drawable.*;import android.view.*;import android.widget.*;import android.text.*;import java.io.*;
 public class MainActivity extends Activity{
- EditText editor; TextView status;
- public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xFFDCEFFA);getWindow().setNavigationBarColor(0xFFFAE6EF);getWindow().getDecorView().setSystemUiVisibility( View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+ EditText editor;TextView status;static final int EXPORT=41,IMPORT=42;boolean loading=false;
+ public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xFFDCEFFA);getWindow().setNavigationBarColor(0xFFFAE6EF);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
  LinearLayout p=new LinearLayout(this);p.setOrientation(1);p.setPadding(20,24,20,20);p.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFFDCEFFA,0xFFFAE6EF}));
  TextView h=new TextView(this);h.setText("LCH 메모");h.setTextSize(30);h.setTextColor(0xFF354254);h.setTypeface(null,1);p.addView(h);
- TextView s=new TextView(this);s.setText("생각과 아이디어를 기록해 보세요");s.setTextSize(14);s.setTextColor(0xFF536579);p.addView(s);
- editor=new EditText(this);editor.setGravity(Gravity.TOP);editor.setTextSize(17);editor.setHint("여기에 메모를 입력하세요…");editor.setPadding(16,16,16,16);editor.setMinLines(12);editor.setBackground(round(0xF8FFFFFF,22));LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,0,1);ep.topMargin=20;ep.bottomMargin=16;p.addView(editor,ep);
- Button save=new Button(this);save.setText("메모 저장");p.addView(save);status=new TextView(this);status.setTextColor(0xFF354254);p.addView(status);
- editor.setText(getPreferences(0).getString("memo",""));save.setOnClickListener(v->{getPreferences(0).edit().putString("memo",editor.getText().toString()).apply();status.setText("✓ 이 기기에 저장했어요");Toast.makeText(this,"메모를 저장했어요.",0).show();});
- TextView f=new TextView(this);f.setText("LCH 메모 미리보기 · 0.1.0");f.setTextColor(0xFF536579);f.setGravity(Gravity.CENTER);f.setPadding(0,20,0,0);p.addView(f);setContentView(p);}
+ TextView s=new TextView(this);s.setText("자동 저장 · 파일로 내보내기와 가져오기");s.setTextSize(14);s.setTextColor(0xFF536579);p.addView(s);
+ editor=new EditText(this);editor.setGravity(Gravity.TOP);editor.setTextSize(17);editor.setHint("여기에 메모를 입력하세요…");editor.setPadding(16,16,16,16);editor.setMinLines(12);editor.setBackground(round(0xF8FFFFFF,22));LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,0,1);ep.topMargin=16;ep.bottomMargin=12;p.addView(editor,ep);
+ LinearLayout actions=new LinearLayout(this);Button save=new Button(this);save.setText("저장");actions.addView(save,new LinearLayout.LayoutParams(0,-2,1));Button export=new Button(this);export.setText("내보내기");actions.addView(export,new LinearLayout.LayoutParams(0,-2,1));Button imp=new Button(this);imp.setText("가져오기");actions.addView(imp,new LinearLayout.LayoutParams(0,-2,1));p.addView(actions);
+ status=new TextView(this);status.setTextColor(0xFF354254);status.setPadding(2,10,2,0);p.addView(status);
+ editor.setText(getPreferences(0).getString("memo",""));editor.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){if(!loading){getPreferences(0).edit().putString("memo",s.toString()).apply();status.setText("자동 저장됨");}}public void afterTextChanged(Editable e){}});
+ save.setOnClickListener(v->saveMemo());export.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("text/plain");i.putExtra(Intent.EXTRA_TITLE,"LCH-Memo.txt");startActivityForResult(i,EXPORT);});
+ imp.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("text/*");startActivityForResult(i,IMPORT);});
+ }
+ void saveMemo(){getPreferences(0).edit().putString("memo",editor.getText().toString()).apply();status.setText("✓ 이 기기에 저장했어요");}
+ protected void onPause(){super.onPause();saveMemo();}
+ protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(result!=RESULT_OK||data==null||data.getData()==null)return;try{if(request==EXPORT){try(OutputStream out=getContentResolver().openOutputStream(data.getData())){if(out==null)throw new IOException("파일을 열 수 없습니다");out.write(editor.getText().toString().getBytes("UTF-8"));}status.setText("메모 파일을 내보냈어요.");}else if(request==IMPORT){StringBuilder text=new StringBuilder();try(InputStream in=getContentResolver().openInputStream(data.getData());BufferedReader r=new BufferedReader(new InputStreamReader(in,"UTF-8"))){String line;while((line=r.readLine())!=null){if(text.length()>1000000)throw new IOException("파일이 너무 큽니다");text.append(line).append("\n");}}loading=true;editor.setText(text.toString());loading=false;saveMemo();status.setText("메모를 가져와 저장했어요.");}}catch(Exception e){loading=false;status.setText("파일 처리 오류: "+e.getMessage());}}
  GradientDrawable round(int c,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(r);return d;}
 }
