@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "channel": "preview",
+  "osVersion": "0.1-preview",
+  "generatedAt": "2026-12-21",
+  "updates": [
+    {
+      "id": "sys-001",
+      "category": "시스템",
+      "title": "시스템 안정성 개선 준비",
+      "description": "시스템 오류 수정 패키지 등록을 위한 항목입니다.",
+      "version": "0.1.1-preview",
+      "date": "2026-12-21",
+      "severity": "recommended",
+      "minOs": "0.1-preview",
+      "deviceModels": [
+        "SM-T536"
+      ],
+      "packageUrl": null,
+      "sha256": null,
+      "installable": false
+    },
+    {
+      "id": "app-001",
+      "category": "앱",
+      "title": "LCH 기본 앱 개선 준비",
+      "description": "기본 앱별 수정 패키지를 배포할 항목입니다.",
+      "version": "0.1.1-preview",
+      "date": "2026-12-21",
+      "severity": "recommended",
+      "minOs": "0.1-preview",
+      "deviceModels": [
+        "SM-T536"
+      ],
+      "packageUrl": null,
+      "sha256": null,
+      "installable": false
+    },
+    {
+      "id": "design-001",
+      "category": "디자인",
+      "title": "테마 및 아이콘 개선 준비",
+      "description": "디자인 리소스만 분리해 배포할 항목입니다.",
+      "version": "0.1.1-preview",
+      "date": "2026-12-21",
+      "severity": "info",
+      "minOs": "0.1-preview",
+      "deviceModels": [
+        "SM-T536"
+      ],
+      "packageUrl": null,
+      "sha256": null,
+      "installable": false
+    },
+    {
+      "id": "sec-001",
+      "category": "보안",
+      "title": "보안 수정 등록 준비",
+      "description": "검증된 보안 수정 사항을 안내할 항목입니다.",
+      "version": "0.1.1-preview",
+      "date": "2026-12-21",
+      "severity": "important",
+      "minOs": "0.1-preview",
+      "deviceModels": [
+        "SM-T536"
+      ],
+      "packageUrl": null,
+      "sha256": null,
+      "installable": false
+    },
+    {
+      "id": "perf-001",
+      "category": "성능",
+      "title": "성능 개선 준비",
+      "description": "메모리와 배터리 관련 개선 사항을 안내할 항목입니다.",
+      "version": "0.1.1-preview",
+      "date": "2026-12-21",
+      "severity": "recommended",
+      "minOs": "0.1-preview",
+      "deviceModels": [
+        "SM-T536"
+      ],
+      "packageUrl": null,
+      "sha256": null,
+      "installable": false
+    },
+    {
+      "id": "net-001",
+      "category": "네트워크",
+      "title": "네트워크 안정성 개선 준비",
+      "description": "Wi-Fi 및 Bluetooth 수정 사항을 안내할 항목입니다.",
+      "version": "0.1.1-preview",
+      "date": "2026-12-21",
+      "severity": "recommended",
+      "minOs": "0.1-preview",
+      "deviceModels": [
+        "SM-T536"
+      ],
+      "packageUrl": null,
+      "sha256": null,
+      "installable": false
+    },
+    {
+      "id": "compat-001",
+      "category": "호환성",
+      "title": "SM-T536 호환성 점검",
+      "description": "Android 6.0.1(API 23) 호환 여부를 검증할 항목입니다.",
+      "version": "0.1.1-preview",
+      "date": "2026-12-21",
+      "severity": "important",
+      "minOs": "0.1-preview",
+      "deviceModels": [
+        "SM-T536"
+      ],
+      "packageUrl": null,
+      "sha256": null,
+      "installable": false
+    }
+  ]
+}
