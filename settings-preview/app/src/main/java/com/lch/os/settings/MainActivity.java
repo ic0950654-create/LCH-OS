@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         addSection(page, "연결", new String[]{"◉   Wi-Fi", "ᛒ   Bluetooth", "✈   비행기 모드"});
         addSection(page, "기기", new String[]{"☼   디스플레이", "♫   소리와 진동", "▣   저장공간", "▰   배터리"});
         addSection(page, "개인 설정", new String[]{"◐   테마와 배경화면", "⌑   글꼴과 화면 크기", "◷   날짜와 시간", "文   언어 및 입력", "♿   접근성"});
-        addSection(page, "보안 및 시스템", new String[]{"♢   개인정보 보호", "♧   앱과 권한", "⌖   위치", "▣   보안 설정", "☷   계정 및 동기화", "⟳   시스템 업데이트", "ⓘ   태블릿 정보", "🔐   관리자 패널"});
+        addSection(page, "보안 및 시스템", new String[]{"☷   알림 및 빠른 설정", "♢   개인정보 보호", "♧   앱과 권한", "⌖   위치", "▣   보안 설정", "☷   계정 및 동기화", "⟳   시스템 업데이트", "ⓘ   태블릿 정보", "🔐   관리자 패널"});
         TextView foot = text("LCH OS 설정 미리보기 · 0.3.0", 12, false);
         foot.setGravity(Gravity.CENTER);
         foot.setPadding(0, 18, 0, 0);
@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
             .setNegativeButton("취소", null)
             .setPositiveButton("검색", (dialog, which) -> {
                 String q = query.getText().toString().trim().toLowerCase(java.util.Locale.KOREA);
-                String[] options = {"Wi-Fi","Bluetooth","비행기 모드","디스플레이","소리와 진동","저장공간","배터리","테마와 배경화면","글꼴과 화면 크기","날짜와 시간","언어 및 입력","접근성","개인정보 보호","앱과 권한","위치","보안 설정","계정 및 동기화","시스템 업데이트","태블릿 정보"};
+                String[] options = {"Wi-Fi","Bluetooth","비행기 모드","디스플레이","소리와 진동","저장공간","배터리","테마와 배경화면","글꼴과 화면 크기","날짜와 시간","언어 및 입력","접근성","알림 및 빠른 설정","개인정보 보호","앱과 권한","위치","보안 설정","계정 및 동기화","시스템 업데이트","태블릿 정보"};
                 java.util.ArrayList<String> matches = new java.util.ArrayList<>();
                 for (String option : options) if (q.isEmpty() || option.toLowerCase(java.util.Locale.KOREA).contains(q)) matches.add(option);
                 if (matches.isEmpty()) {
@@ -139,7 +139,7 @@ public class MainActivity extends Activity {
 
     private void openSetting(String name) {
         try {
-            if (name.contains("테마와 배경화면")) { launchPackage("com.lch.os.theme"); return; }
+            if (name.contains("알림 및 빠른 설정")) { launchPackage("com.lch.os.systemui"); return; }\n            if (name.contains("테마와 배경화면")) { launchPackage("com.lch.os.theme"); return; }
             if (name.contains("시스템 업데이트")) { launchPackage("com.lch.os.update"); return; }
             if (name.contains("개인정보 보호")) { launchPackage("com.lch.os.privacy"); return; }
             if (name.contains("태블릿 정보")) {
