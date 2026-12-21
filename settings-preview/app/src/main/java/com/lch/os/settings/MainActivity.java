@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
                 if (name.contains("관리자 패널")) {
                     showEmailAuth();
                 } else {
-                    Toast.makeText(this, name.trim() + " 기능은 통합 준비 중입니다.", Toast.LENGTH_SHORT).show();
+                    openSetting(name);
                 }
             });
             card.addView(item);
@@ -109,6 +109,42 @@ public class MainActivity extends Activity {
             }
         }
         target.addView(card, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private void openSetting(String name) {
+        try {
+            if (name.contains("테마와 배경화면")) { launchPackage("com.lch.os.theme"); return; }
+            if (name.contains("시스템 업데이트")) { launchPackage("com.lch.os.update"); return; }
+            if (name.contains("개인정보 보호")) { launchPackage("com.lch.os.privacy"); return; }
+            if (name.contains("태블릿 정보")) {
+                new android.app.AlertDialog.Builder(this).setTitle("태블릿 정보")
+                    .setMessage("기기: Samsung Galaxy Tab 4 Advanced\\n모델: SM-T536\\n기반 Android: 6.0.1\\nLCH OS: 0.1 미리보기")
+                    .setPositiveButton("확인", null).show();
+                return;
+            }
+            android.content.Intent intent = null;
+            if (name.contains("Wi-Fi")) intent = new android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS);
+            else if (name.contains("Bluetooth")) intent = new android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS);
+            else if (name.contains("비행기 모드")) intent = new android.content.Intent(android.provider.Settings.ACTION_AIRPLANE_MODE_SETTINGS);
+            else if (name.contains("디스플레이")) intent = new android.content.Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS);
+            else if (name.contains("소리와 진동")) intent = new android.content.Intent(android.provider.Settings.ACTION_SOUND_SETTINGS);
+            else if (name.contains("저장공간")) intent = new android.content.Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS);
+            else if (name.contains("배터리")) intent = new android.content.Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS);
+            else if (name.contains("날짜와 시간")) intent = new android.content.Intent(android.provider.Settings.ACTION_DATE_SETTINGS);
+            else if (name.contains("앱과 권한")) intent = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_SETTINGS);
+            if (intent != null) { startActivity(intent); return; }
+            Toast.makeText(this, name.trim() + " 설정은 기기에서 확인해 주세요.", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "이 기기에서는 해당 설정을 열 수 없어요.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void launchPackage(String packageName) {
+        try {
+            android.content.Intent intent = getPackageManager().getLaunchIntentForPackage(packageName);
+            if (intent == null) { Toast.makeText(this, "해당 LCH 앱 미리보기를 먼저 설치해 주세요.", Toast.LENGTH_LONG).show(); return; }
+            startActivity(intent);
+        } catch (Exception e) { Toast.makeText(this, "앱을 열 수 없어요.", Toast.LENGTH_SHORT).show(); }
     }
 
     private String serverUrl() { return getSharedPreferences("lch_admin", MODE_PRIVATE).getString("server_url", "").trim().replaceAll("/+$", ""); }
