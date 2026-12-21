@@ -14,6 +14,24 @@ on:
       - "contacts-preview/**"
       - "download-manager-preview/**"
       - "document-viewer-preview/**"
+      - "ai-preview/**"
+      - "apk-installer-preview/**"
+      - "appcenter-preview/**"
+      - "backup-preview/**"
+      - "devicecare-preview/**"
+      - "diagnostics-preview/**"
+      - "desktop-preview/**"
+      - "lockscreen-preview/**"
+      - "network-preview/**"
+      - "privacy-preview/**"
+      - "recorder-preview/**"
+      - "search-preview/**"
+      - "security-preview/**"
+      - "system-tools-preview/**"
+      - "systemui-preview/**"
+      - "theme-preview/**"
+      - "update-preview/**"
+      - "widget-preview/**"
       - "design-system/**"
       - ".github/workflows/lch-design-integration-build.yml"
   workflow_dispatch:
@@ -25,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [filemanager-preview, gallery-preview, music-preview, video-player-preview, memo-preview, calculator-preview, clock-preview, calendar-preview, browser-preview, contacts-preview, download-manager-preview, document-viewer-preview]
+        app: [filemanager-preview, gallery-preview, music-preview, video-player-preview, memo-preview, calculator-preview, clock-preview, calendar-preview, browser-preview, contacts-preview, download-manager-preview, document-viewer-preview, ai-preview, apk-installer-preview, appcenter-preview, backup-preview, devicecare-preview, diagnostics-preview, desktop-preview, lockscreen-preview, network-preview, privacy-preview, recorder-preview, search-preview, security-preview, system-tools-preview, systemui-preview, theme-preview, update-preview, widget-preview]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
