@@ -3,9 +3,7 @@ const json = (body, status = 200) =>
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
-      ...(env && env.CORS_ORIGIN ? { "access-control-allow-origin": env.CORS_ORIGIN, "vary": "Origin" } : {}),
-      "access-control-allow-methods": "GET, POST, OPTIONS",
-      "access-control-allow-headers": "content-type, authorization"
+      "cache-control": "no-store"
     }
   });
 
@@ -39,16 +37,9 @@ async function sendCode(env, code) {
 }
 
 async function handle(request, env) {
-  if (request.method === "OPTIONS") {
-    const origin = request.headers.get("Origin");
-    if (origin && env.CORS_ORIGIN && origin !== env.CORS_ORIGIN) return new Response(null, { status: 403 });
-    const headers = { "access-control-allow-methods": "GET, POST, OPTIONS",
-      "access-control-allow-headers": "content-type, authorization", "vary": "Origin" };
-    if (origin && env.CORS_ORIGIN) headers["access-control-allow-origin"] = env.CORS_ORIGIN;
-    return new Response(null, { headers });
-  }
-  const requestOrigin = request.headers.get("Origin");
-  if (requestOrigin && env.CORS_ORIGIN && requestOrigin !== env.CORS_ORIGIN) return json({ ok: false, error: "origin_not_allowed" }, 403);
+  if (request.method === "OPTIONS") return new Response(null, { status: 403 });
+  // Native Android client only: reject browser-origin requests; no wildcard CORS.
+  if (request.headers.get("Origin")) return json({ ok: false, error: "browser_origin_not_supported" }, 403);
   if (!env.ADMIN_KV) return json({ ok: false, error: "server_not_configured" }, 503);
 
   const path = new URL(request.url).pathname;
