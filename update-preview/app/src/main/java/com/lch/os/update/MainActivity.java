@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
         root.addView(check); check.setOnClickListener(v->fetchManifest());
         TextView heading=text("업데이트 항목",20,true); heading.setPadding(0,18,0,8); root.addView(heading);
         list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); root.addView(list);
-        TextView note=text("HTTPS로 업데이트 목록을 읽고, 문제 신고는 기기에 저장한 뒤 설정된 Worker 주소로 전송을 시도합니다. 패키지 다운로드·설치·롤백은 아직 지원하지 않습니다. 시스템/부팅 이미지 업데이트는 비활성화되어 있습니다.",13,false);
+        TextView note=text("HTTPS로 업데이트 목록을 읽고, 문제 신고는 기기에 저장한 뒤 설정된 Worker 주소로 전송을 시도합니다. 패키지 다운로드·설치·롤백은 아직 지원하지 않습니다. 기기 모델이 일치하지 않는 항목은 숨깁니다. 시스템/부팅 이미지 업데이트는 비활성화되어 있습니다.",13,false);
         note.setPadding(0,22,0,0); root.addView(note);
         render();fetchManifest();
     }
@@ -138,7 +138,10 @@ public class MainActivity extends Activity {
                 int code=connection.getResponseCode();if(code!=200)throw new Exception("HTTP "+code);
                 java.io.InputStream in=connection.getInputStream();java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
                 byte[] buffer=new byte[4096];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);in.close();
-                JSONObject data=new JSONObject(new String(out.toByteArray(),"UTF-8"));JSONArray received=data.optJSONArray("updates");
+                JSONObject data=new JSONObject(new String(out.toByteArray(),"UTF-8"));
+                if(data.optInt("schemaVersion",-1)!=1)throw new Exception("지원하지 않는 목록 형식");
+                if(!"preview".equals(data.optString("channel")))throw new Exception("허용되지 않은 업데이트 채널");
+                JSONArray received=data.optJSONArray("updates");
                 if(received==null)throw new Exception("잘못된 목록");
                 runOnUiThread(()->{updates=received;render();status.setText("서버 연결 성공 · 목록 "+updates.length()+"개 · 설치 기능은 준비 중");});
             }catch(Exception e){runOnUiThread(()->status.setText("서버 확인 실패 · 인터넷 연결을 확인하고 다시 시도하세요."));}
@@ -152,10 +155,12 @@ public class MainActivity extends Activity {
             JSONObject item=updates.optJSONObject(i);if(item==null)continue;
             String category=item.optString("category","기타");
             if(!selected.equals("전체")&&!selected.equals(category))continue;
+            JSONArray models=item.optJSONArray("deviceModels");
+            if(models!=null&&models.length()>0){boolean supported=false;String currentModel=android.os.Build.MODEL;for(int m=0;m<models.length();m++)if(currentModel.equalsIgnoreCase(models.optString(m)))supported=true;if(!supported)continue;}
             LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(14,12,14,12);
             GradientDrawable bg=new GradientDrawable();bg.setColor(0xeeffffff);bg.setCornerRadius(22);card.setBackground(bg);
             TextView name=text(category+" · "+item.optString("title","제목 없음"),17,true);
-            TextView detail=text(item.optString("description","설명 없음")+"\n버전: "+item.optString("version","-")+" · 날짜: "+item.optString("date","-")+"\n중요도: "+item.optString("severity","-")+" · 설치: "+(item.optBoolean("installable",false)?"가능":"비활성화"),13,false);
+            TextView detail=text(item.optString("description","설명 없음")+"\n버전: "+item.optString("version","-")+" · 날짜: "+item.optString("date","-")+"\n중요도: "+item.optString("severity","-")+" · 설치: "+(item.optBoolean("installable",false)?"메타데이터 검증 필요":"비활성화"),13,false);
             detail.setPadding(0,6,0,0);card.addView(name);card.addView(detail);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,10);list.addView(card,lp);count++;
         }
