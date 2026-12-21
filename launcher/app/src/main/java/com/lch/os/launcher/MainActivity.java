@@ -58,7 +58,8 @@ public class MainActivity extends Activity {
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{Color.rgb(195, 232, 250), Color.rgb(250, 222, 237), Color.rgb(255, 248, 251)}));
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
-        scroll.addView(root);\n        setContentView(scroll);
+        scroll.addView(root);
+        setContentView(scroll);
 
         TextView brand = text("LCH OS", 18, ink, true);
         root.addView(brand);
