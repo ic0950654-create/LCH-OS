@@ -58,6 +58,9 @@ GitHub Actions에서 각 앱의 APK 빌드와 아티팩트 업로드를 확인�
 - 연락처: contacts-preview/ — 주소록 읽기·새 연락처 추가 연결 미리보기 (권한 승인 필요)
 - 검색 앱: search-preview/ — 설치 앱 및 주요 설정 검색 미리보기 (파일 내용 검색은 미구현)
 - 설치 관리자: apk-installer-preview/ — Android 공식 APK 설치 화면 연결 미리보기 (보안 정책 우회 없음)
+- 개인정보 센터: privacy-preview/ — LCH 앱 자체 권한 상태 안내 미리보기 (기기 전체 권한 대시보드는 아님)
+- 시스템 진단: diagnostics-preview/ — 기기 모델·Android·RAM·저장공간·배터리 정보 미리보기
+- 공통 디자인 시스템: design-system/ — 공통 색상·간격·버튼·텍스트 스타일 AAR 라이브러리 (기존 앱 전체 적용은 미완료)
 
 ### 추가 시스템 구성 후보
 - 알림 센터와 빠른 설정의 실제 Android 6.0.1 SystemUI 통합
