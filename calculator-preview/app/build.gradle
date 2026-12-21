@@ -4,3 +4,7 @@ android {
  compileSdk 35
  defaultConfig { applicationId 'com.lch.os.calculator'; minSdk 23; targetSdk 28; versionCode 1; versionName '0.1.0' }
 }
+
+dependencies {
+    implementation project(":design")
+}
