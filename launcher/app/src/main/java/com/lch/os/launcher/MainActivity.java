@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.content.SharedPreferences;
 import android.content.IntentFilter;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -29,6 +30,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(205, 231, 250));
         getWindow().setNavigationBarColor(Color.rgb(255, 247, 251));
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        applyWidgetIntent(getIntent());
         showHome();
     }
 
@@ -76,6 +78,34 @@ public class MainActivity extends Activity {
     @Override protected void onPause() { super.onPause(); clockHandler.removeCallbacks(clockTick); }
     @Override protected void onDestroy() { super.onDestroy(); try { unregisterReceiver(batteryReceiver); } catch (Exception ignored) {} clockHandler.removeCallbacks(clockTick); }
 
+
+    private void applyWidgetIntent(Intent intent) {
+        if (intent == null || !"com.lch.os.widgets.APPLY_LAYOUT".equals(intent.getAction())) return;
+        SharedPreferences p = getSharedPreferences("home_widgets", MODE_PRIVATE);
+        p.edit().putInt("size", intent.getIntExtra("widget_size", 1))
+            .putBoolean("clock", intent.getBooleanExtra("show_clock", true))
+            .putBoolean("weather", intent.getBooleanExtra("show_weather", true))
+            .putBoolean("agenda", intent.getBooleanExtra("show_agenda", true))
+            .putBoolean("memo", intent.getBooleanExtra("show_memo", false))
+            .putBoolean("music", intent.getBooleanExtra("show_music", false)).apply();
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        applyWidgetIntent(intent);
+        showHome();
+    }
+
+
+    private void addHomeWidget(String title, String detail, int size) {
+        TextView card = text(title + "\\n" + detail, size, ink, true);
+        card.setPadding(16, 13, 16, 13);
+        card.setBackground(shape(Color.argb(205,255,255,255), 20));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = 8;
+        root.addView(card, p);
+    }
+
     private void showHome() {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -116,6 +146,14 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(-1, -2);
         gp.topMargin = 8;
         root.addView(greeting, gp);
+
+        SharedPreferences widgetPrefs = getSharedPreferences("home_widgets", MODE_PRIVATE);
+        int widgetSize = widgetPrefs.getInt("size", 1);
+        int widgetTextSize = widgetSize == 0 ? 12 : (widgetSize == 2 ? 17 : 14);
+        if (widgetPrefs.getBoolean("weather", true)) addHomeWidget("☀  날씨", "날씨 정보 연결 전 · 예시 화면", widgetTextSize);
+        if (widgetPrefs.getBoolean("agenda", true)) addHomeWidget("▦  일정", "오늘 등록된 일정이 없습니다.", widgetTextSize);
+        if (widgetPrefs.getBoolean("memo", false)) addHomeWidget("✎  메모", "메모 위젯 미리보기", widgetTextSize);
+        if (widgetPrefs.getBoolean("music", false)) addHomeWidget("♫  음악", "재생 중인 음악 없음", widgetTextSize);
 
         TextView widgetPanel = text("▦  홈 위젯 미리보기   ·   위젯 배치 편집 ›", 15, ink, true);
         widgetPanel.setPadding(18, 16, 18, 16);
