@@ -1,24 +1,32 @@
 package com.lch.os.update;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.graphics.drawable.GradientDrawable;
 import android.widget.*;
+import android.content.SharedPreferences;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
     private LinearLayout list;
-    private TextView status;
+    private TextView status, reportStatus;
     private String selected = "전체";
     private JSONArray updates = new JSONArray();
     private final String[] categories = {"전체","시스템","앱","디자인","보안","성능","네트워크","호환성"};
+    private final String[] reportCategories = {"시스템","앱","디자인","보안","성능","네트워크","호환성"};
     private final String manifestUrl = "https://raw.githubusercontent.com/ic0950654-create/LCH-OS/main/update-server/manifest.json";
+    private SharedPreferences prefs;
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
+        prefs=getSharedPreferences("lch_issue_reports",MODE_PRIVATE);
         ScrollView scroll = new ScrollView(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL); root.setPadding(20,24,20,24);
@@ -28,6 +36,10 @@ public class MainActivity extends Activity {
         TextView version=text("LCH OS 0.1 테스트 버전\n카테고리별 선택 업데이트",16,false);
         version.setPadding(0,12,0,16); root.addView(version);
         status=text("업데이트 서버 확인 전",15,true); root.addView(status);
+        Button report=new Button(this);report.setText("문제 신고하기");root.addView(report);
+        report.setOnClickListener(v->showReportDialog());
+        reportStatus=text("",13,false);reportStatus.setPadding(0,4,0,10);root.addView(reportStatus);
+        updateReportCount();
         TextView label=text("업데이트 카테고리",19,true); label.setPadding(0,18,0,8); root.addView(label);
         for(String category:categories){
             Button button=new Button(this); button.setText(category.equals("전체")?"전체 업데이트":category);
@@ -37,15 +49,41 @@ public class MainActivity extends Activity {
         root.addView(check); check.setOnClickListener(v->fetchManifest());
         TextView heading=text("업데이트 항목",20,true); heading.setPadding(0,18,0,8); root.addView(heading);
         list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); root.addView(list);
-        TextView note=text("현재는 HTTPS로 업데이트 목록만 읽습니다. 패키지 다운로드·설치 및 시스템/부팅 이미지 업데이트는 비활성화되어 있습니다. 실제 배포 전 기기 호환성, 전자서명, 해시, 백업과 복구 절차를 검증해야 합니다.",13,false);
+        TextView note=text("현재는 HTTPS로 업데이트 목록을 읽고, 문제 신고는 이 기기에만 임시 저장합니다. 신고 전송·패키지 다운로드·설치 기능은 아직 연결되지 않았습니다. 시스템/부팅 이미지 업데이트는 비활성화되어 있습니다.",13,false);
         note.setPadding(0,22,0,0); root.addView(note);
-        render();
-        fetchManifest();
+        render();fetchManifest();
     }
 
     private TextView text(String value,int size,boolean bold){
         TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(0xff46516a);
         if(bold)t.setTypeface(null,1);return t;
+    }
+
+    private void showReportDialog(){
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(18,8,18,0);
+        Spinner spinner=new Spinner(this);
+        ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,reportCategories);
+        spinner.setAdapter(adapter);box.addView(spinner);
+        EditText description=new EditText(this);description.setHint("어떤 문제가 생겼는지 적어 주세요.");description.setMinLines(3);description.setGravity(48);box.addView(description);
+        new AlertDialog.Builder(this).setTitle("문제 신고").setView(box)
+            .setNegativeButton("취소",null)
+            .setPositiveButton("이 기기에 저장",(dialog,which)->{
+                String message=description.getText().toString().trim();
+                if(message.length()<3){Toast.makeText(this,"문제를 조금 더 자세히 적어 주세요.",Toast.LENGTH_LONG).show();return;}
+                try{
+                    JSONArray reports=new JSONArray(prefs.getString("reports","[]"));
+                    JSONObject item=new JSONObject();item.put("category",spinner.getSelectedItem().toString());
+                    item.put("description",message);
+                    item.put("date",new SimpleDateFormat("yyyy-MM-dd HH:mm",Locale.KOREA).format(new Date()));
+                    reports.put(item);prefs.edit().putString("reports",reports.toString()).apply();
+                    updateReportCount();Toast.makeText(this,"문제가 이 기기에 저장됐어요. 서버로 전송되지는 않았어요.",Toast.LENGTH_LONG).show();
+                }catch(Exception e){Toast.makeText(this,"저장하지 못했습니다.",Toast.LENGTH_SHORT).show();}
+            }).show();
+    }
+
+    private void updateReportCount(){
+        try{int n=new JSONArray(prefs.getString("reports","[]")).length();reportStatus.setText("이 기기에 저장된 문제 신고: "+n+"건");}
+        catch(Exception e){reportStatus.setText("문제 신고 저장 상태 확인 불가");}
     }
 
     private void fetchManifest(){
@@ -56,29 +94,19 @@ public class MainActivity extends Activity {
                 connection=(HttpURLConnection)new URL(manifestUrl).openConnection();
                 connection.setRequestMethod("GET");connection.setConnectTimeout(10000);connection.setReadTimeout(10000);
                 connection.setRequestProperty("Accept","application/json");
-                int code=connection.getResponseCode();
-                if(code!=200)throw new Exception("HTTP "+code);
-                java.io.InputStream in=connection.getInputStream();
-                java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
-                byte[] buffer=new byte[4096];int n;
-                while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
-                in.close();
-                JSONObject data=new JSONObject(new String(out.toByteArray(),"UTF-8"));
-                JSONArray received=data.optJSONArray("updates");
-                if(received==null)throw new Exception("업데이트 목록 형식이 올바르지 않습니다.");
-                runOnUiThread(()->{
-                    updates=received;render();
-                    status.setText("서버 연결 성공 · 목록 "+updates.length()+"개 · 목록 확인만 가능");
-                });
-            }catch(Exception e){
-                runOnUiThread(()->status.setText("서버 확인 실패 · 인터넷 연결을 확인하고 다시 시도하세요."));
-            }finally{if(connection!=null)connection.disconnect();}
+                int code=connection.getResponseCode();if(code!=200)throw new Exception("HTTP "+code);
+                java.io.InputStream in=connection.getInputStream();java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+                byte[] buffer=new byte[4096];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);in.close();
+                JSONObject data=new JSONObject(new String(out.toByteArray(),"UTF-8"));JSONArray received=data.optJSONArray("updates");
+                if(received==null)throw new Exception("잘못된 목록");
+                runOnUiThread(()->{updates=received;render();status.setText("서버 연결 성공 · 목록 "+updates.length()+"개 · 설치 기능은 준비 중");});
+            }catch(Exception e){runOnUiThread(()->status.setText("서버 확인 실패 · 인터넷 연결을 확인하고 다시 시도하세요."));}
+            finally{if(connection!=null)connection.disconnect();}
         }).start();
     }
 
     private void render(){
-        if(list==null)return;
-        list.removeAllViews();int count=0;
+        if(list==null)return;list.removeAllViews();int count=0;
         for(int i=0;i<updates.length();i++){
             JSONObject item=updates.optJSONObject(i);if(item==null)continue;
             String category=item.optString("category","기타");
