@@ -11,6 +11,10 @@ on:
       - "update-server/**"
       - ".github/workflows/lch-os-preview-pack.yml"
 
+concurrency:
+  group: lch-os-preview-pack-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
