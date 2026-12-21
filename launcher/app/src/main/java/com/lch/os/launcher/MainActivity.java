@@ -85,6 +85,14 @@ public class MainActivity extends Activity {
         gp.topMargin = 8;
         root.addView(greeting, gp);
 
+        TextView widgetPanel = text("▦  홈 위젯 미리보기   ·   위젯 배치 편집 ›", 15, ink, true);
+        widgetPanel.setPadding(18, 16, 18, 16);
+        widgetPanel.setBackground(shape(Color.argb(215,255,255,255), 24));
+        LinearLayout.LayoutParams widgetParams = new LinearLayout.LayoutParams(-1, -2);
+        widgetParams.topMargin = 18;
+        root.addView(widgetPanel, widgetParams);
+        widgetPanel.setOnClickListener(v -> launchApp("위젯 센터", "com.lch.os.widgets"));
+
         TextView search = text("⌕   앱과 설정 검색", 16, ink, false);
         search.setPadding(20, 15, 20, 15);
         search.setBackground(shape(Color.argb(210,255,255,255), 32));
