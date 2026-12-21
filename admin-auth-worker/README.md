@@ -20,7 +20,7 @@
    - MAIL_FROM: 검증된 발신 주소
    - CODE_SECRET: 충분히 긴 무작위 비밀 문자열
 5. Cloudflare Worker를 배포하고 HTTPS 주소를 확인합니다.
-6. 필요할 때 Worker의 CORS_ORIGIN 변수를 관리자 웹의 정확한 Origin으로 설정합니다. Android 앱 요청은 Origin 헤더를 보내지 않으므로 CORS_ORIGIN 없이도 네이티브 앱에서 호출할 수 있습니다. 공개 웹 관리 화면을 만들 경우에는 반드시 정확한 도메인을 설정하세요.\n7. WAF 및 요청 제한을 설정하고, 배포 후 실제 기기에서 성공/실패 케이스를 시험합니다.
+6. 현재 Worker API는 네이티브 Android 앱 전용이며 브라우저 Origin 요청을 거부합니다. 관리자 웹 화면을 추가하려면 별도의 인증·정확한 CORS 허용 목록 설계가 필요합니다.\n7. WAF 및 요청 제한을 설정하고, 배포 후 실제 기기에서 성공/실패 케이스를 시험합니다.
 
 ## 관리자 인증 API
 - POST /v1/admin/request-code — JSON: { "install_id": "12자 이상 설치 식별자" }
@@ -43,4 +43,4 @@
 - 업데이트 센터의 문제 신고 버튼은 현재 기기 내부에만 저장합니다. 위 신고 API로 전송하도록 앱 연동은 아직 되지 않았습니다.
 - 관리자 패널 UI도 실제 API 인증/신고 목록 화면과 아직 연결되지 않았습니다.
 - 업데이트 목록은 GitHub의 JSON manifest를 읽을 뿐, 패키지 다운로드·전자서명 검증·설치·롤백은 구현되지 않았습니다.
-- 브라우저 Origin이 있는 요청은 CORS_ORIGIN과 정확히 일치해야 합니다. 네이티브 Android 앱은 Origin 없이 요청합니다. 공개 웹 관리 화면을 추가할 경우 CORS_ORIGIN을 정확한 도메인으로 지정하세요.
+- 현재 Worker API는 wildcard CORS를 사용하지 않으며 브라우저 Origin 요청을 거부합니다. 네이티브 Android 앱 호출용입니다.
