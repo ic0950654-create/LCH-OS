@@ -139,7 +139,8 @@ public class MainActivity extends Activity {
 
     private void openSetting(String name) {
         try {
-            if (name.contains("알림 및 빠른 설정")) { launchPackage("com.lch.os.systemui"); return; }\n            if (name.contains("테마와 배경화면")) { launchPackage("com.lch.os.theme"); return; }
+            if (name.contains("알림 및 빠른 설정")) { launchPackage("com.lch.os.systemui"); return; }
+            if (name.contains("테마와 배경화면")) { launchPackage("com.lch.os.theme"); return; }
             if (name.contains("시스템 업데이트")) { launchPackage("com.lch.os.update"); return; }
             if (name.contains("개인정보 보호")) { launchPackage("com.lch.os.privacy"); return; }
             if (name.contains("태블릿 정보")) {
