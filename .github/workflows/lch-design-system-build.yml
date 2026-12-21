@@ -1,0 +1,33 @@
+name: LCH shared design system build
+on:
+  push:
+    paths:
+      - "design-system/**"
+      - ".github/workflows/lch-design-system-build.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        run: |
+          set -eux
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"; fi
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Build design library
+        working-directory: design-system
+        run: gradle :design:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lch-design-system-aar
+          path: design-system/design/build/outputs/aar/design-release.aar
+          if-no-files-found: error
