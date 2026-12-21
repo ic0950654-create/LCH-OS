@@ -1,24 +1,24 @@
 package com.lch.os.downloads;
-import android.app.*;import android.os.*;import android.graphics.drawable.*;import android.view.*;import android.widget.*;
-public class MainActivity extends Activity {
- LinearLayout list; TextView status;
- public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xFFDCEFFA);getWindow().setNavigationBarColor(0xFFFAE6EF);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
- ScrollView scroll=new ScrollView(this); LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(22,26,22,22);root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFFDCEFFA,0xFFFAE6EF}));scroll.addView(root);
+import android.app.*;import android.os.*;import android.content.*;import android.net.Uri;import android.database.Cursor;import android.graphics.drawable.*;import android.view.*;import android.widget.*;import java.util.*;
+public class MainActivity extends Activity{
+ EditText url;TextView status,list;DownloadManager manager;Handler handler=new Handler();Runnable poll;ArrayList<Long> ids=new ArrayList<>();
+ public void onCreate(Bundle b){super.onCreate(b);manager=(DownloadManager)getSystemService(DOWNLOAD_SERVICE);getWindow().setStatusBarColor(0xFFDCEFFA);getWindow().setNavigationBarColor(0xFFFAE6EF);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+ ScrollView sc=new ScrollView(this);LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(20,24,20,24);root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFFDCEFFA,0xFFFAE6EF}));sc.addView(root);setContentView(sc);
  TextView title=new TextView(this);title.setText("LCH 다운로드");title.setTextSize(29);title.setTypeface(null,1);title.setTextColor(0xFF354254);root.addView(title);
- TextView subtitle=new TextView(this);subtitle.setText("파일 다운로드를 한곳에서 관리해요");subtitle.setTextSize(14);subtitle.setTextColor(0xFF536579);root.addView(subtitle);
- status=new TextView(this);status.setText("다운로드 3개 · 미리보기 데이터");status.setTextColor(0xFF536579);status.setPadding(0,20,0,12);root.addView(status);
- list=new LinearLayout(this);list.setOrientation(1);root.addView(list);
- addItem("여행 사진 모음.zip","24.8 MB","완료",100);
- addItem("사용 설명서.pdf","3.2 MB","다운로드 중",62);
- addItem("배경화면.png","1.6 MB","일시정지",28);
- Button add=new Button(this);add.setText("샘플 다운로드 추가");root.addView(add);add.setOnClickListener(v->{addItem("새 파일 예시.txt","850 KB","대기 중",0);status.setText("다운로드 4개 · 미리보기 데이터");});
- TextView note=new TextView(this);note.setText("※ 화면과 버튼 동작을 확인하는 미리보기입니다. 실제 인터넷 파일을 내려받지는 않아요.");note.setTextColor(0xFF8A5266);note.setTextSize(12);note.setPadding(4,22,4,8);root.addView(note);setContentView(scroll);
+ TextView sub=new TextView(this);sub.setText("인터넷 파일을 기기에 다운로드하고 진행 상태를 확인해요.");sub.setTextColor(0xFF536579);root.addView(sub);
+ url=new EditText(this);url.setSingleLine(true);url.setHint("https://example.com/file.pdf");url.setInputType( android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);root.addView(url);
+ Button start=new Button(this);start.setText("다운로드 시작");root.addView(start);start.setOnClickListener(v->enqueue());
+ status=new TextView(this);status.setTextColor(0xFF354254);status.setPadding(0,16,0,8);root.addView(status);
+ list=new TextView(this);list.setTextColor(0xFF354254);list.setTextSize(14);root.addView(list);
+ Button refresh=new Button(this);refresh.setText("상태 새로고침");root.addView(refresh);refresh.setOnClickListener(v->refreshList());
+ TextView note=new TextView(this);note.setText("다운로드는 Android 시스템 다운로드 서비스를 사용합니다. 신뢰할 수 있는 HTTPS 주소만 이용하세요.");note.setTextColor(0xFF8A5266);note.setTextSize(12);note.setPadding(0,20,0,0);root.addView(note);
+ String saved=getPreferences(0).getString("ids","");for(String x:saved.split(",")){try{if(!x.isEmpty())ids.add(Long.parseLong(x));}catch(Exception ignored){}}refreshList();
+ poll=()->{refreshList();handler.postDelayed(poll,2000);};
  }
- void addItem(String name,String size,String state,int progress){LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setPadding(16,14,16,12);card.setBackground(round(0xF8FFFFFF,20));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=12;list.addView(card,cp);
- TextView n=new TextView(this);n.setText(name);n.setTextSize(17);n.setTypeface(null,1);n.setTextColor(0xFF354254);card.addView(n);
- TextView meta=new TextView(this);meta.setText(size+"  ·  "+state);meta.setTextColor(0xFF64748B);meta.setPadding(0,5,0,8);card.addView(meta);
- ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(100);bar.setProgress(progress);card.addView(bar);
- Button action=new Button(this);action.setText(state.equals("완료")?"파일 열기":state.equals("일시정지")?"계속":"일시정지");card.addView(action);action.setOnClickListener(v->{if(state.equals("완료"))Toast.makeText(this,"실제 파일 열기는 미리보기에서 지원하지 않아요",Toast.LENGTH_SHORT).show();else{meta.setText(size+"  ·  "+(state.equals("일시정지")?"대기 중":"일시정지"));action.setText(state.equals("일시정지")?"일시정지":"계속");Toast.makeText(this,"미리보기 상태만 변경했어요",Toast.LENGTH_SHORT).show();}});
- }
- GradientDrawable round(int c,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(r);return d;}
+ protected void onResume(){super.onResume();if(poll!=null)handler.post(poll);}
+ protected void onPause(){super.onPause();handler.removeCallbacks(poll);}
+ void enqueue(){String raw=url.getText().toString().trim();if(raw.isEmpty()){status.setText("다운로드 주소를 입력하세요.");return;}try{Uri uri=Uri.parse(raw);String scheme=uri.getScheme();if(scheme==null){raw="https://"+raw;uri=Uri.parse(raw);scheme=uri.getScheme();}if(!"https".equalsIgnoreCase(scheme)&&!"http".equalsIgnoreCase(scheme))throw new IllegalArgumentException("HTTP 또는 HTTPS 주소만 지원합니다.");String name=uri.getLastPathSegment();if(name==null||name.trim().isEmpty())name="lch-download";name=name.replaceAll("[^a-zA-Z0-9._-]","_");DownloadManager.Request req=new DownloadManager.Request(uri);req.setTitle(name);req.setDescription("LCH 다운로드");req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);req.setAllowedOverMetered(true);req.setDestinationInExternalFilesDir(this,Environment.DIRECTORY_DOWNLOADS,name);long id=manager.enqueue(req);ids.add(id);saveIds();url.setText("");status.setText("다운로드를 시작했어요.");refreshList();}catch(Exception e){status.setText("다운로드를 시작하지 못했어요: "+e.getMessage());}}
+ void saveIds(){StringBuilder b=new StringBuilder();for(long id:ids){if(b.length()>0)b.append(",");b.append(id);}getPreferences(0).edit().putString("ids",b.toString()).apply();}
+ void refreshList(){if(list==null)return;if(ids.isEmpty()){list.setText("아직 다운로드가 없습니다.");return;}StringBuilder out=new StringBuilder();ArrayList<Long> keep=new ArrayList<>();for(long id:ids){DownloadManager.Query q=new DownloadManager.Query().setFilterById(id);try(Cursor c=manager.query(q)){if(c==null||!c.moveToFirst())continue;int st=c.getInt(c.getColumnIndex(DownloadManager.COLUMN_STATUS));long got=c.getLong(c.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));long total=c.getLong(c.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));String name=c.getString(c.getColumnIndex(DownloadManager.COLUMN_TITLE));String state=st==DownloadManager.STATUS_SUCCESSFUL?"완료":st==DownloadManager.STATUS_FAILED?"실패":st==DownloadManager.STATUS_PAUSED?"일시정지":"다운로드 중";out.append("• ").append(name).append("\n").append(state);if(total>0)out.append(" · ").append(got*100/total).append("% (").append(got/1024).append("/").append(total/1024).append(" KB)");out.append("\n\n");keep.add(id);}}catch(Exception ignored){}}
+ ids=keep;saveIds();list.setText(out.length()==0?"다운로드 기록이 없습니다.":out.toString());}
 }
