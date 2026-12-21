@@ -1,6 +1,7 @@
 package com.lch.os.systemui;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -18,6 +19,7 @@ public class MainActivity extends Activity {
     private final int pink = Color.rgb(250, 226, 237);
     private LinearLayout root;
     private LinearLayout shade;
+    private LinearLayout notifications;
     private boolean expanded = true;
 
     @Override public void onCreate(Bundle state) {
@@ -120,14 +122,17 @@ public class MainActivity extends Activity {
             addTile(second, "♫", "소리", true);
             addTile(second, "✈", "비행기 모드", false);
             shade.addView(second);
-            TextView brightness = label("밝기     ━━━━━━━━━━━━━●━━", 13, false);
+            TextView brightness = label("밝기     ━━━━━━━━━━━━━●━━   설정 열기", 13, false);
             pad(brightness, 8, 12, 8, 14);
+            brightness.setOnClickListener(v -> openSystemSetting("밝기")); 
             shade.addView(brightness);
         }
 
         TextView alarm = label("알림  ·  2개", 18, true);
         pad(alarm, 2, 20, 2, 10);
         shade.addView(alarm);
+        notifications = column();
+        shade.addView(notifications);
         addNotification("LCH OS", "새로운 시스템 UI 디자인을 확인해 보세요.", "방금");
         addNotification("시스템", "오늘도 좋은 하루 보내세요!", "오전 8:30");
 
@@ -135,7 +140,12 @@ public class MainActivity extends Activity {
         clear.setGravity(Gravity.CENTER);
         pad(clear, 12, 14, 12, 10);
         clear.setBackground(bg(0xFFEAF5FA, 18));
-        clear.setOnClickListener(v -> Toast.makeText(this, "미리보기: 알림 지우기", Toast.LENGTH_SHORT).show());
+        clear.setOnClickListener(v -> {
+            notifications.removeAllViews();
+            alarm.setText("알림  ·  0개");
+            clear.setText("알림이 없습니다");
+            clear.setEnabled(false);
+        });
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
         cp.topMargin = 12;
         shade.addView(clear, cp);
@@ -151,7 +161,7 @@ public class MainActivity extends Activity {
         n.setGravity(Gravity.CENTER);
         tile.addView(i);
         tile.addView(n);
-        tile.setOnClickListener(v -> Toast.makeText(this, name + " (미리보기)", Toast.LENGTH_SHORT).show());
+        tile.setOnClickListener(v -> openSystemSetting(name));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, 76, 1);
         p.setMargins(3, 4, 3, 4);
         parent.addView(tile, p);
@@ -170,6 +180,24 @@ public class MainActivity extends Activity {
         card.addView(body);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
         p.topMargin = 6;
-        shade.addView(card, p);
+        notifications.addView(card, p);
+    }
+
+    private void openSystemSetting(String name) {
+        String action;
+        switch (name) {
+            case "Wi-Fi": action = "android.settings.WIFI_SETTINGS"; break;
+            case "블루투스": action = "android.settings.BLUETOOTH_SETTINGS"; break;
+            case "자동 회전":
+            case "밝기": action = "android.settings.DISPLAY_SETTINGS"; break;
+            case "소리": action = "android.settings.SOUND_SETTINGS"; break;
+            case "비행기 모드": action = "android.settings.AIRPLANE_MODE_SETTINGS"; break;
+            default: action = "android.settings.SETTINGS";
+        }
+        try {
+            startActivity(new Intent(action));
+        } catch (Exception e) {
+            Toast.makeText(this, name + " 설정 화면을 열 수 없어요.", Toast.LENGTH_SHORT).show();
+        }
     }
 }
