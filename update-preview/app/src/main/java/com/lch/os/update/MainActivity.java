@@ -39,6 +39,8 @@ public class MainActivity extends Activity {
         Button report=new Button(this);report.setText("문제 신고하기");root.addView(report);
         report.setOnClickListener(v->showReportDialog());
         reportStatus=text("",13,false);reportStatus.setPadding(0,4,0,10);root.addView(reportStatus);
+        Button serverConfig=new Button(this);serverConfig.setText("문제 신고 서버 주소 설정");root.addView(serverConfig);
+        serverConfig.setOnClickListener(v->configureReportServer());
         updateReportCount();
         TextView label=text("업데이트 카테고리",19,true); label.setPadding(0,18,0,8); root.addView(label);
         for(String category:categories){
@@ -59,6 +61,45 @@ public class MainActivity extends Activity {
         if(bold)t.setTypeface(null,1);return t;
     }
 
+    private String reportServerUrl(){return prefs.getString("server_url","").trim().replaceAll("/+$","");}
+    private String reportInstallId(){
+        String id=prefs.getString("install_id",null);
+        if(id==null){id=java.util.UUID.randomUUID().toString().replace("-","");prefs.edit().putString("install_id",id).apply();}
+        return id;
+    }
+    private void configureReportServer(){
+        EditText field=new EditText(this);field.setSingleLine(true);field.setHint("https://내-worker.workers.dev");
+        field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);field.setText(reportServerUrl());
+        new AlertDialog.Builder(this).setTitle("문제 신고 서버 주소").setMessage("배포된 HTTPS Worker 주소를 입력하세요. 아직 서버를 배포하지 않았다면 비워 두세요.")
+            .setView(field).setNegativeButton("취소",null).setPositiveButton("저장",(d,w)->{
+                String value=field.getText().toString().trim().replaceAll("/+$","");
+                if(!value.isEmpty()&&!value.startsWith("https://")){Toast.makeText(this,"HTTPS 주소만 사용할 수 있어요.",Toast.LENGTH_LONG).show();return;}
+                prefs.edit().putString("server_url",value).apply();Toast.makeText(this,"서버 주소를 저장했어요.",Toast.LENGTH_SHORT).show();
+            }).show();
+    }
+    private void sendIssueToServer(String category,String description){
+        String base=reportServerUrl();
+        if(base.isEmpty()){Toast.makeText(this,"서버 주소가 설정되지 않아 기기에만 저장했어요.",Toast.LENGTH_LONG).show();return;}
+        new Thread(()->{
+            HttpURLConnection connection=null;
+            try{
+                JSONObject body=new JSONObject();body.put("install_id",reportInstallId());body.put("category",category);body.put("description",description);
+                connection=(HttpURLConnection)new URL(base+"/v1/issues").openConnection();
+                connection.setRequestMethod("POST");connection.setConnectTimeout(10000);connection.setReadTimeout(10000);connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type","application/json; charset=utf-8");connection.setRequestProperty("Accept","application/json");
+                java.io.OutputStream stream=connection.getOutputStream();stream.write(body.toString().getBytes("UTF-8"));stream.close();
+                int code=connection.getResponseCode();
+                java.io.InputStream input=(code>=200&&code<300)?connection.getInputStream():connection.getErrorStream();
+                java.io.ByteArrayOutputStream output=new java.io.ByteArrayOutputStream();byte[] buffer=new byte[2048];int n;
+                while(input!=null&&(n=input.read(buffer))!=-1)output.write(buffer,0,n);if(input!=null)input.close();
+                JSONObject response=new JSONObject(new String(output.toByteArray(),"UTF-8"));
+                if(code<200||code>=300||!response.optBoolean("ok",false))throw new Exception(response.optString("error","HTTP "+code));
+                runOnUiThread(()->Toast.makeText(this,"신고가 서버에 접수됐어요. 신고 ID: "+response.optString("id"),Toast.LENGTH_LONG).show());
+            }catch(Exception e){runOnUiThread(()->Toast.makeText(this,"기기에는 저장됐지만 서버 전송은 실패했어요.",Toast.LENGTH_LONG).show());}
+            finally{if(connection!=null)connection.disconnect();}
+        }).start();
+    }
+
     private void showReportDialog(){
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(18,8,18,0);
         Spinner spinner=new Spinner(this);
@@ -76,7 +117,7 @@ public class MainActivity extends Activity {
                     item.put("description",message);
                     item.put("date",new SimpleDateFormat("yyyy-MM-dd HH:mm",Locale.KOREA).format(new Date()));
                     reports.put(item);prefs.edit().putString("reports",reports.toString()).apply();
-                    updateReportCount();Toast.makeText(this,"문제가 이 기기에 저장됐어요. 서버로 전송되지는 않았어요.",Toast.LENGTH_LONG).show();
+                    updateReportCount();sendIssueToServer(spinner.getSelectedItem().toString(),message);
                 }catch(Exception e){Toast.makeText(this,"저장하지 못했습니다.",Toast.LENGTH_SHORT).show();}
             }).show();
     }
