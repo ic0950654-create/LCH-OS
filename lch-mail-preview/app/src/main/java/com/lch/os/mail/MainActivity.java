@@ -89,7 +89,10 @@ public class MainActivity extends Activity {
         } else if ("보낸편지함".equals(folder)) {
             addMail("보낸 메일이 없습니다", "메일 서버 연결 후 보낸 메일이 표시됩니다.", "");
         } else {
-            addMail("임시 메일이 없습니다", "작성 중 저장한 메일이 표시됩니다.", "");
+            String draftSubject=getPreferences(0).getString("draft_subject","");
+            String draftBody=getPreferences(0).getString("draft_body","");
+            if(draftSubject.isEmpty()&&draftBody.isEmpty()) addMail("임시 메일이 없습니다", "작성 중 저장한 메일이 표시됩니다.", "");
+            else addMail("임시저장: "+(draftSubject.isEmpty()?"제목 없음":draftSubject), draftBody, "이 기기에 저장됨");
         }
 
         TextView note = label("현재는 화면 미리보기입니다. 실제 로그인·메일 송수신은 메일 서버 연결 후 사용할 수 있습니다.", 12, false);
@@ -125,20 +128,30 @@ public class MainActivity extends Activity {
     private void showCompose() {
         base("새 메일", "메일 작성 미리보기");
         EditText to = field("받는 사람 · name@lchos.com");
+        to.setText(getPreferences(0).getString("draft_to",""));
         page.addView(to);
         EditText subject = field("제목");
+        subject.setText(getPreferences(0).getString("draft_subject",""));
         page.addView(subject);
         EditText body = field("내용을 입력하세요");
+        body.setText(getPreferences(0).getString("draft_body",""));
         body.setMinLines(7);
         body.setGravity(Gravity.TOP);
         page.addView(body);
         Button attach = new Button(this);
         attach.setText("첨부파일 (서버 연결 후 지원)");
         page.addView(attach);
+        Button draft = new Button(this);
+        draft.setText("임시저장");
+        page.addView(draft);
+        draft.setOnClickListener(v -> {
+            getPreferences(0).edit().putString("draft_to",to.getText().toString()).putString("draft_subject",subject.getText().toString()).putString("draft_body",body.getText().toString()).apply();
+            Toast.makeText(this,"임시 메일을 이 기기에 저장했어요.",Toast.LENGTH_SHORT).show();
+        });
         Button send = new Button(this);
         send.setText("보내기");
         page.addView(send);
-        send.setOnClickListener(v -> Toast.makeText(this, "실제 메일 전송 서버가 아직 연결되지 않았어요.", Toast.LENGTH_LONG).show());
+        send.setOnClickListener(v -> Toast.makeText(this, "메일 서버 설정은 나중에 진행하기로 했어요. 지금은 임시저장만 가능해요.", Toast.LENGTH_LONG).show());
         Button back = new Button(this);
         back.setText("돌아가기");
         page.addView(back);
