@@ -3,6 +3,8 @@ package com.lch.os.launcher;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.content.IntentFilter;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -18,6 +20,9 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private final int ink = Color.rgb(48, 57, 69);
     private LinearLayout root;
+    private TextView dateView, clockView, batteryView;
+    private final Handler clockHandler = new Handler();
+    private final Runnable clockTick = new Runnable() { @Override public void run() { updateHomeClock(); clockHandler.postDelayed(this, 1000); } };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -51,6 +56,26 @@ public class MainActivity extends Activity {
         }catch(Exception e){Toast.makeText(this,label+" 앱을 열 수 없어요.",Toast.LENGTH_SHORT).show();}
     }
 
+
+    private final android.content.BroadcastReceiver batteryReceiver = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context context, Intent intent) {
+            int level = intent.getIntExtra("level", -1);
+            int scale = intent.getIntExtra("scale", 100);
+            if (batteryView != null && level >= 0 && scale > 0) batteryView.setText("배터리  ▰  " + (level * 100 / scale) + "%");
+        }
+    };
+    private void updateBattery() {
+        Intent battery = registerReceiver(null, new IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+        if (battery != null) batteryReceiver.onReceive(this, battery);
+    }
+    private void updateHomeClock() {
+        if (dateView != null) dateView.setText(new SimpleDateFormat("yyyy년 M월 d일  EEEE", Locale.KOREAN).format(new Date()));
+        if (clockView != null) clockView.setText(new SimpleDateFormat("a h:mm:ss", Locale.KOREAN).format(new Date()));
+    }
+    @Override protected void onResume() { super.onResume(); clockHandler.removeCallbacks(clockTick); clockHandler.post(clockTick); updateBattery(); }
+    @Override protected void onPause() { super.onPause(); clockHandler.removeCallbacks(clockTick); }
+    @Override protected void onDestroy() { super.onDestroy(); try { unregisterReceiver(batteryReceiver); } catch (Exception ignored) {} clockHandler.removeCallbacks(clockTick); }
+
     private void showHome() {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -72,13 +97,20 @@ public class MainActivity extends Activity {
         root.addView(statusShortcut, statusParams);
         statusShortcut.setOnClickListener(v -> launchApp("시스템 UI", "com.lch.os.systemui"));
 
-        TextView date = text(new SimpleDateFormat("yyyy년 M월 d일  EEEE", Locale.KOREAN).format(new Date()), 15, ink, false);
+        dateView = text("", 15, ink, false);
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(-1, -2);
         dp.topMargin = 48;
-        root.addView(date, dp);
-
-        TextView clock = text(new SimpleDateFormat("a h:mm", Locale.KOREAN).format(new Date()), 42, ink, true);
-        root.addView(clock);
+        root.addView(dateView, dp);
+        clockView = text("", 42, ink, true);
+        root.addView(clockView);
+        updateHomeClock();
+        clockHandler.postDelayed(clockTick, 1000);
+        batteryView = text("배터리 확인 중…", 13, ink, false);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, -2);
+        bp.topMargin = 6;
+        root.addView(batteryView, bp);
+        updateBattery();
+        registerReceiver(batteryReceiver, new IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
 
         TextView greeting = text("오늘도 반가워요!", 17, ink, false);
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(-1, -2);
