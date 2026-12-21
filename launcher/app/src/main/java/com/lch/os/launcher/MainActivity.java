@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
     private final int ink = Color.rgb(48, 57, 69);
     private LinearLayout root;
     private TextView dateView, clockView, batteryView;
+    private boolean batteryRegistered = false;
     private final Handler clockHandler = new Handler();
     private final Runnable clockTick = new Runnable() { @Override public void run() { updateHomeClock(); clockHandler.postDelayed(this, 1000); } };
 
@@ -76,7 +77,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onResume() { super.onResume(); clockHandler.removeCallbacks(clockTick); clockHandler.post(clockTick); updateBattery(); }
     @Override protected void onPause() { super.onPause(); clockHandler.removeCallbacks(clockTick); }
-    @Override protected void onDestroy() { super.onDestroy(); try { unregisterReceiver(batteryReceiver); } catch (Exception ignored) {} clockHandler.removeCallbacks(clockTick); }
+    @Override protected void onDestroy() { super.onDestroy(); if (batteryRegistered) { try { unregisterReceiver(batteryReceiver); } catch (Exception ignored) {} batteryRegistered = false; } clockHandler.removeCallbacks(clockTick); }
 
 
     private void applyWidgetIntent(Intent intent) {
@@ -98,7 +99,7 @@ public class MainActivity extends Activity {
 
 
     private void addHomeWidget(String title, String detail, int size) {
-        TextView card = text(title + "\\n" + detail, size, ink, true);
+        TextView card = text(title + "\n" + detail, size, ink, true);
         card.setPadding(16, 13, 16, 13);
         card.setBackground(shape(Color.argb(205,255,255,255), 20));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
@@ -140,7 +141,10 @@ public class MainActivity extends Activity {
         bp.topMargin = 6;
         root.addView(batteryView, bp);
         updateBattery();
-        registerReceiver(batteryReceiver, new IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+        if (!batteryRegistered) { registerReceiver(batteryReceiver, new IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)); batteryRegistered = true; }
+        boolean showClock = getSharedPreferences("home_widgets", MODE_PRIVATE).getBoolean("clock", true);
+        dateView.setVisibility(showClock ? View.VISIBLE : View.GONE);
+        clockView.setVisibility(showClock ? View.VISIBLE : View.GONE);
 
         TextView greeting = text("오늘도 반가워요!", 17, ink, false);
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(-1, -2);
