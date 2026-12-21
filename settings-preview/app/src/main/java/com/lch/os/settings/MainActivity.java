@@ -1,7 +1,6 @@
 package com.lch.os.settings;
 
 import android.app.Activity;
-import android.app.KeyguardManager;
 import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Color;
@@ -13,9 +12,11 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.EditText;
+import android.widget.Button;
+import android.text.InputType;
 
 public class MainActivity extends Activity {
-    private static final int REQUEST_ADMIN_AUTH = 7301;
     private final int ink = Color.rgb(53, 66, 84);
     private final int blue = Color.rgb(220, 241, 250);
     private final int pink = Color.rgb(250, 226, 237);
@@ -95,7 +96,7 @@ public class MainActivity extends Activity {
             item.setPadding(16, 15, 14, 15);
             item.setOnClickListener(v -> {
                 if (name.contains("관리자 패널")) {
-                    requestAdminAccess();
+                    showEmailAuth();
                 } else {
                     Toast.makeText(this, name.trim() + " 기능은 통합 준비 중입니다.", Toast.LENGTH_SHORT).show();
                 }
@@ -110,40 +111,61 @@ public class MainActivity extends Activity {
         target.addView(card, new LinearLayout.LayoutParams(-1, -2));
     }
 
-    private void requestAdminAccess() {
-        KeyguardManager keyguard = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-        if (keyguard == null || !keyguard.isKeyguardSecure()) {
-            Toast.makeText(this, "먼저 태블릿 화면 잠금(PIN·비밀번호·패턴)을 설정해야 해요.", Toast.LENGTH_LONG).show();
-            try {
-                startActivity(new Intent("android.settings.SECURITY_SETTINGS"));
-            } catch (Exception e) {
-                Toast.makeText(this, "설정에서 화면 잠금을 켜 주세요.", Toast.LENGTH_LONG).show();
+    private void showEmailAuth() {
+        preparePage("관리자 이메일 인증", "등록된 관리자 이메일로 인증하는 화면입니다.");
+        addInfoCard("안내", "인증번호는 6자리이며, 실제 이메일 발송과 확인은 서버 연결 후 사용할 수 있습니다.");
+
+        final EditText email = new EditText(this);
+        email.setSingleLine(true);
+        email.setHint("관리자 이메일 주소");
+        email.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        email.setPadding(16, 12, 16, 12);
+        email.setBackground(rounded(0xF8FFFFFF, 18));
+        LinearLayout.LayoutParams fieldParams = new LinearLayout.LayoutParams(-1, -2);
+        fieldParams.topMargin = 18;
+        page.addView(email, fieldParams);
+
+        final EditText code = new EditText(this);
+        code.setSingleLine(true);
+        code.setHint("6자리 인증번호");
+        code.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        code.setMaxLength(6);
+        code.setPadding(16, 12, 16, 12);
+        code.setBackground(rounded(0xF8FFFFFF, 18));
+        LinearLayout.LayoutParams codeParams = new LinearLayout.LayoutParams(-1, -2);
+        codeParams.topMargin = 10;
+        page.addView(code, codeParams);
+
+        Button send = new Button(this);
+        send.setText("인증번호 보내기");
+        page.addView(send, new LinearLayout.LayoutParams(-1, -2));
+        send.setOnClickListener(v -> {
+            String address = email.getText().toString().trim();
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()) {
+                email.setError("이메일 주소를 확인해 주세요.");
+                return;
             }
-            return;
-        }
-        Intent confirm = keyguard.createConfirmDeviceCredentialIntent(
-                "LCH 관리자 패널", "태블릿 소유자임을 확인해 주세요.");
-        if (confirm != null) {
-            startActivityForResult(confirm, REQUEST_ADMIN_AUTH);
-        } else {
-            Toast.makeText(this, "기기 잠금 인증을 시작할 수 없습니다.", Toast.LENGTH_LONG).show();
-        }
+            Toast.makeText(this, "화면은 준비됐어요. 실제 이메일 발송 서버는 아직 연결되지 않았어요.", Toast.LENGTH_LONG).show();
+        });
+
+        Button verify = new Button(this);
+        verify.setText("인증하고 관리자 패널 열기");
+        page.addView(verify, new LinearLayout.LayoutParams(-1, -2));
+        verify.setOnClickListener(v -> {
+            if (code.getText().toString().trim().length() != 6) {
+                code.setError("6자리 인증번호를 입력해 주세요.");
+                return;
+            }
+            Toast.makeText(this, "인증 서버 연결 전이라 관리자 패널을 열 수 없어요.", Toast.LENGTH_LONG).show();
+        });
+
+        TextView back = text("‹  설정으로 돌아가기", 16, true);
+        back.setPadding(14, 18, 14, 18);
+        back.setOnClickListener(v -> showSettings());
+        page.addView(back);
     }
 
-    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_ADMIN_AUTH) {
-            if (resultCode == RESULT_OK) {
-                adminUnlocked = true;
-                showAdminPanel();
-            } else {
-                adminUnlocked = false;
-                Toast.makeText(this, "인증되지 않아 관리자 패널을 열지 않았어요.", Toast.LENGTH_SHORT).show();
-            }
-        }
-    }
-
-    private void showAdminPanel() {
+private void showAdminPanel() {
         if (!adminUnlocked) {
             showSettings();
             return;
