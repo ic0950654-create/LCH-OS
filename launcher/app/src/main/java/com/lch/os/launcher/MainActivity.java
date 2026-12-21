@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
         lp.topMargin = 34;
         root.addView(label, lp);
 
-        String[][] apps = {{"▣","파일"},{"▧","사진"},{"♫","음악"},{"⚙","설정"}};
+        String[][] apps = {{"▣","파일","com.lch.os.files"},{"▧","갤러리","com.lch.os.gallery"},{"♫","음악","com.lch.os.music"},{"⚙","설정","com.lch.os.settings"}};
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER);
         row.setOrientation(LinearLayout.HORIZONTAL);
