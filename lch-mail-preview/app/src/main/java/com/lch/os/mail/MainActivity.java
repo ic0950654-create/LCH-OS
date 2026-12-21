@@ -65,8 +65,8 @@ public class MainActivity extends Activity {
     }
 
     private void showInbox() {
-        base("LCH 메일", "나의 메일 공간");
-        TextView address = label("로그인 전 · 아이디@lch.com (주소 형식 미리보기)", 13, true);
+        base("LCH Mail", "나의 LCH 이메일 공간");
+        TextView address = label("로그인 전 · 아이디@lchos.com (주소 형식 미리보기)", 13, true);
         address.setPadding(14, 13, 14, 13);
         address.setBackground(rounded(0xF8FFFFFF, 18));
         page.addView(address);
@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
 
     private void showCompose() {
         base("새 메일", "메일 작성 미리보기");
-        EditText to = field("받는 사람 · name@domain");
+        EditText to = field("받는 사람 · name@lchos.com");
         page.addView(to);
         EditText subject = field("제목");
         page.addView(subject);
